@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>График с 24.08.2026 · привычки · языки · ГИА ССХ</title>
+<style>
+:root{--bg:#0e141c;--card:#182232;--line:#2a3b52;--en:#4aa3f0;--de:#e8c15a;--sx:#e07a6a;--ok:#3dcf8e;--tx:#e9eef6;--mu:#8ea0b8}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.45}
+header{padding:18px 22px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#152033,var(--bg))}
+h1{margin:0 0 6px;font-size:1.25rem}.sub{color:var(--mu);font-size:.9rem}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 18px 40px}a{color:#8ec7ff}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}button{background:#243044;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer;font:inherit}
+button.on{background:#1d4a86;border-color:#3b78c2}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.kpi b{display:block;font-size:1.2rem}.kpi span{color:var(--mu);font-size:.75rem}
+.bar{height:7px;background:#243044;border-radius:99px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--en)}.bar.de i{background:var(--de)}.bar.sx i{background:var(--sx)}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:12px}
+h2{font-size:1.02rem;margin:0 0 8px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dow{color:var(--mu);font-size:.7rem;text-align:center}
+.day{min-height:52px;border:1px solid var(--line);border-radius:8px;padding:4px 5px;font-size:.75rem;background:#141c28;cursor:pointer}
+.day.sel{outline:2px solid var(--en)}.day.out{opacity:.35}
+.dots{display:flex;gap:3px;margin-top:3px}.dot{width:6px;height:6px;border-radius:50%;background:#31425c}.dot.on{background:var(--ok)}
+.task{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #243044;font-size:.88rem}
+.tag{font-size:.68rem;padding:1px 6px;border-radius:99px;background:#243044;color:var(--mu);white-space:nowrap}
+.tag.en{color:#9fd0ff;background:#16324f}.tag.de{color:#ffe08a;background:#3d3314}.tag.sx{color:#ffc2ba;background:#4a2420}
+.tag.us{color:#c5b7ff;background:#2a2150}.tag.mu{color:#f3b4d2;background:#3a1d30}
+.links{font-size:.8rem;margin-top:2px}table{width:100%;border-collapse:collapse;font-size:.82rem}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+.topic{padding:8px 0;border-bottom:1px solid #243044}.warn{color:#ffd38a;font-size:.86rem}
+ul{margin:6px 0;padding-left:18px}.hidden{display:none}
+.nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.time{color:var(--mu);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap" style="padding-bottom:0">
+<h1>Календарь с 24 августа 2026</h1>
+<p class="sub">Слоты как в «Расписание недели»: будни 6:00–23:00, Сб диссертация + отдых, Вс свободно + план недели. ГИА — билеты Сеченова 31.08.63.</p>
+</div>
+</header>
+<div class="wrap">
+<div class="tabs" id="maintabs">
+<button class="on" data-p="today">Сегодня</button>
+<button data-p="week">Неделя</button>
+<button data-p="gia">ССХ / ГИА</button>
+<button data-p="lang">Языки</button>
+<button data-p="src">Книги и ссылки</button>
+</div>
+<div class="kpis" id="kpis"></div>
+<p class="warn">Старт трекера: понедельник 24.08.2026. Спорт в таблице 6:20–6:40 (мобильность + сила + дыхание). Музыка: Пн/Ср/Пт 20:40–21:20.</p>
+
+<div id="p-today">
+<div class="grid">
+<div>
+<div class="card">
+<div class="nav"><button id="prev">←</button><strong id="monthTitle"></strong><button id="next">→</button><button id="today">Сегодня</button><button id="reset">Сброс дня</button><button id="export">JSON</button></div>
+<div class="cal" id="cal"></div>
+</div>
+<div class="card"><h2 id="dayTitle">День</h2><p class="sub" id="phase"></p><div id="tasks"></div></div>
+</div>
+<div>
+<div class="card"><h2>Тема ССХ / ГИА</h2><div id="giaDay"></div></div>
+<div class="card"><h2>KPI месяца</h2><div id="monthKpi"></div></div>
+</div>
+</div>
+</div>
+
+<div id="p-week" class="hidden">
+<div class="card">
+<h2>Эталон недели (документ)</h2>
+<table>
+<tr><th>Время</th><th>Пн</th><th>Вт</th><th>Ср</th><th>Чт</th><th>Пт</th><th>Сб</th><th>Вс</th></tr>
+<tr><td>6:00–6:20</td><td colspan="5">Подъём, вода, гигиена</td><td>Сон</td><td>Сон</td></tr>
+<tr><td>6:20–6:40</td><td colspan="5">Спорт</td><td>Сон</td><td>Сон</td></tr>
+<tr><td>6:40–6:50</td><td colspan="5">Сборы</td><td>Сон</td><td>Сон</td></tr>
+<tr><td>7:00–7:50</td><td>EN аудио</td><td>DE аудио</td><td>EN аудио</td><td>DE аудио</td><td>EN аудио</td><td>EN KPI</td><td>DE KPI</td></tr>
+<tr><td>8:00–18:00</td><td colspan="5">Работа</td><td>Диссертация</td><td>Свободно</td></tr>
+<tr><td>18:00–18:50</td><td>EN аудио</td><td>DE аудио</td><td>EN аудио</td><td>DE аудио</td><td>EN аудио</td><td>Отдых</td><td>Отдых</td></tr>
+<tr><td>18:50–19:00</td><td colspan="5">Ужин</td><td>Отдых</td><td>Отдых</td></tr>
+<tr><td>19:00–20:00</td><td>ССХ: гайдлайн / статья</td><td>USMLE 1 блок</td><td>ССХ: смежные / ОРИТ</td><td>USMLE 1 блок</td><td>ССХ: учебный план (1 вопрос)</td><td>Отдых</td><td>Отдых</td></tr>
+<tr><td>20:00–20:40</td><td>EN письмо / Anki</td><td>DE грамматика + Anki</td><td>EN speaking + Anki</td><td>DE аудирование + речь</td><td>EN статья/видео по специальности</td><td>Отдых</td><td>Отдых</td></tr>
+<tr><td>20:40–21:20</td><td>Музыка</td><td>Отдых</td><td>Музыка</td><td>Отдых</td><td>Музыка</td><td>Отдых</td><td>Отдых</td></tr>
+<tr><td>21:20–22:00</td><td>Курсы ЭхоКГ</td><td>Навыки</td><td>Курсы ЭКГ</td><td>Навыки</td><td>Свободно</td><td>Отдых</td><td>Планирование недели</td></tr>
+<tr><td>22:00–22:30</td><td colspan="7">Гигиена</td></tr>
+<tr><td>22:30–23:00</td><td colspan="7">Сон</td></tr>
+</table>
+</div>
+</div>
+
+<div id="p-gia" class="hidden">
+<div class="card"><h2>Модули ГИА</h2><div id="giaList"></div></div>
+<div class="card"><h2>Билеты 1–20</h2><div id="tickets"></div></div>
+</div>
+
+<div id="p-lang" class="hidden">
+<div class="card">
+<h2>Языки в этом расписании</h2>
+<p>EN слоты: Пн Ср Пт 7:00 и 18:00 + вечер 20:00. DE: Вт Чт те же часы. Сб утро EN KPI, Вс утро DE KPI. Приоритет EN ≈ 4:3.</p>
+<table>
+<tr><th>Мес от 24.08.2026</th><th>EN</th><th>DE</th></tr>
+<tr><td>1–3</td><td>B1→B2 Murphy, AWL</td><td>A1 Nicos Weg</td></tr>
+<tr><td>4–6</td><td>B2 + OET letter</td><td>A2</td></tr>
+<tr><td>7–9</td><td>B2+/C1 IMRaD</td><td>B1</td></tr>
+<tr><td>10–12</td><td>C1 mock</td><td>вход B2</td></tr>
+</table>
+</div>
+</div>
+
+<div id="p-src" class="hidden">
+<div class="card">
+<h2>Языки</h2>
+<ul>
+<li><a href="https://learnenglish.britishcouncil.org" target="_blank" rel="noopener">British Council</a> · <a href="https://www.bbc.co.uk/learningenglish" target="_blank" rel="noopener">BBC Learning English</a> · <a href="https://writeandimprove.com" target="_blank" rel="noopener">Write &amp; Improve</a> · <a href="https://www.eapfoundation.com/vocab/academic/awllists/" target="_blank" rel="noopener">AWL</a> · <a href="https://oet.com/test-doctors" target="_blank" rel="noopener">OET Medicine</a> · <a href="https://apps.ankiweb.net" target="_blank" rel="noopener">Anki</a></li>
+<li><a href="https://www.dw.com/nico" target="_blank" rel="noopener">Nicos Weg</a> · <a href="https://www.dw.com/de/deutsch-lernen/nachrichten/s-8030" target="_blank" rel="noopener">DW Nachrichten langsam</a> · <a href="https://www.goethe.de/en/spr/ueb.html" target="_blank" rel="noopener">Goethe</a> · <a href="https://deutsch.lingolia.com/en/" target="_blank" rel="noopener">Lingolia</a></li>
+</ul>
+<h2>Русские книги ССХ</h2>
+<ul>
+<li>Бокерия Л.А. (ред.), НМИЦ ССХ им. Бакулева; Бураковский–Бокерия</li>
+<li>Белов Ю.В. — аорта, кафедра Сеченова</li>
+<li>Покровский А.В. «Клиническая ангиология»; Кириенко / Савельев (вены, ТЭЛА)</li>
+<li>Нац. рекомендации РКО, АССХ, РОХ</li>
+</ul>
+<h2>Зарубежные</h2>
+<ul>
+<li><a href="https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines" target="_blank" rel="noopener">ESC</a> / ESC/EACTS VHD 2025 · <a href="https://www.eacts.org" target="_blank" rel="noopener">EACTS</a> · <a href="https://esvs.org/guidelines/" target="_blank" rel="noopener">ESVS</a> · <a href="https://www.acc.org/guidelines" target="_blank" rel="noopener">ACC/AHA</a></li>
+<li>Cohn Cardiac Surgery in the Adult; Kirklin; Sabiston &amp; Spencer; Rutherford; Braunwald</li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov" target="_blank" rel="noopener">PubMed</a></li>
+</ul>
+</div>
+</div>
+</div>
+<script>
+const START=new Date(2026,7,24);
+const KEY="life_gia_aug24_v1";
+const store=JSON.parse(localStorage.getItem(KEY)||"{}");
+const save=()=>localStorage.setItem(KEY,JSON.stringify(store));
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const monthIndex=d=>(d.getFullYear()*12+d.getMonth())-(START.getFullYear()*12+START.getMonth())+1;
+const L={
+bc:["British Council","https://learnenglish.britishcouncil.org"],
+bbc:["BBC Learning English","https://www.bbc.co.uk/learningenglish"],
+awl:["AWL","https://www.eapfoundation.com/vocab/academic/awllists/"],
+wai:["Write & Improve","https://writeandimprove.com"],
+oet:["OET Medicine","https://oet.com/test-doctors"],
+anki:["Anki","https://apps.ankiweb.net"],
+italki:["italki","https://www.italki.com"],
+nico:["Nicos Weg","https://www.dw.com/nico"],
+nach:["DW langsam","https://www.dw.com/de/deutsch-lernen/nachrichten/s-8030"],
+goethe:["Goethe","https://www.goethe.de/en/spr/ueb.html"],
+ling:["Lingolia","https://deutsch.lingolia.com/en/"],
+esc:["ESC","https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines"],
+eacts:["EACTS","https://www.eacts.org"],
+esvs:["ESVS","https://esvs.org/guidelines/"],
+pubmed:["PubMed","https://pubmed.ncbi.nlm.nih.gov"],
+aha:["ACC/AHA","https://www.acc.org/guidelines"]
+};
+const al=k=>`<a href="${L[k][1]}" target="_blank" rel="noopener">${L[k][0]}</a>`;
+const links=ks=>`<div class="links">→ ${ks.map(al).join(" · ")}</div>`;
+
+const TOPICS=[
+{id:"aaa",t:"Аневризмы брюшной аорты",b:"1",src:"ESVS AAA; Покровский",g:["esvs","pubmed"]},
+{id:"asc",t:"Аневризмы восходящей аорты",b:"2",src:"ESC/EACTS aorta; Белов",g:["esc","eacts"]},
+{id:"arch",t:"Аневризмы дуги + защита мозга",b:"3",src:"EACTS cerebral protection",g:["eacts","pubmed"]},
+{id:"tela",t:"ТЭЛА",b:"1,7,13,18",src:"ESC PE; Савельев",g:["esc","pubmed"]},
+{id:"chd_hypo",t:"Гиповолемия БКК при ВПС",b:"1",src:"Kirklin; Бокерия",g:["pubmed","eacts"]},
+{id:"cli",t:"ХАН н/к, Фонтен, Лериш",b:"2,14",src:"ESVS PAD",g:["esvs","aha"]},
+{id:"mv_petr",t:"Митральные пороки по Петровскому, гиповолемия МКК",b:"2,18",src:"ESC/EACTS VHD 2025",g:["esc","eacts"]},
+{id:"shunt",t:"Шунтирование при ВПС",b:"3",src:"Kirklin; Бокерия",g:["pubmed"]},
+{id:"hf_acq",t:"СН при ППС",b:"3,8",src:"ESC HF; клапаны",g:["esc","eacts"]},
+{id:"cad",t:"Коронарная недостаточность, реваскуляризация",b:"4–6,8,9,11,12,16,17,19",src:"ESC/EACTS revasc.",g:["esc","eacts","aha"]},
+{id:"mes",t:"Ишемия пищеварения / брюшная ангина",b:"4,6,8,10,12,14,15",src:"ESVS mesenteric",g:["esvs","pubmed"]},
+{id:"cvd",t:"Сосудисто-мозговая недостаточность",b:"4,6,10,12,16,18,19",src:"ESVS carotid",g:["esvs","aha"]},
+{id:"tak",t:"Такаясу",b:"5,11",src:"Покровский; vasculitis",g:["pubmed","esvs"]},
+{id:"htn",t:"Симптоматическая АГ",b:"5,11",src:"ESC HTN",g:["esc","pubmed"]},
+{id:"cmp",t:"Терминальная СН, КМП, MCS",b:"7",src:"EACTS/STS tMCS 2025",g:["esc","eacts"]},
+{id:"false",t:"Ложные аневризмы",b:"7,15,19",src:"ESVS; Rutherford",g:["esvs","pubmed"]},
+{id:"acute",t:"Острая артериальная непроходимость",b:"9,13,20",src:"ESVS ALI",g:["esvs","pubmed"]},
+{id:"chd_hf",t:"СН при ВПС, группа Фалло",b:"9,14",src:"ESC ACHD; Бокерия",g:["esc","pubmed"]},
+{id:"chd_hyper",t:"Гиперволемия МКК при ВПС",b:"10,16",src:"Kirklin",g:["esc","eacts"]},
+{id:"ph",t:"ЛГ при ВПС",b:"15,20",src:"ESC PH",g:["esc","pubmed"]},
+{id:"hyper_acq",t:"Гиперволемия МКК при ППС, Бакулев–Дамир",b:"13,17",src:"ESC/EACTS VHD",g:["esc","eacts"]},
+{id:"cvi",t:"ХВН н/к",b:"17",src:"ESVS veins; Кириенко",g:["esvs","pubmed"]},
+{id:"endo",t:"Рентгенэндоваскулярные методы",b:"20",src:"TAVI/TEVAR/EVAR",g:["esc","eacts","esvs"]},
+{id:"icu",t:"ОРИТ ССХ: LCOS, шок, кровотечение, ИВЛ",b:"смежные Ср",src:"ESC shock; STS periop",g:["esc","eacts"]}
+];
+const TICKETS={
+1:["Аневризмы брюшной аорты","ТЭЛА","Гиповолемия БКК при ВПС"],
+2:["Аневризмы восходящей аорты","ХАН н/к, Фонтен, Лериш, Такаясу","Гиповолемия МКК, Петровский"],
+3:["Аневризмы дуги + защита мозга","Шунтирование при ВПС","Гиповолемия БКК / СН при ППС"],
+4:["Коронарная недостаточность","Ишемия пищеварения","Сосудисто-мозговая недостаточность"],
+5:["Такаясу","Коронарная недостаточность","Симптоматическая АГ"],
+6:["Сосудисто-мозговая недостаточность","Абдоминальная ишемия","Коронарная недостаточность"],
+7:["ТЭЛА","СН при КМП / терминальная СН","Ложные аневризмы"],
+8:["СН при ППС, Петровский и Бакулев–Дамир","Брюшная ангина","Коронарная недостаточность"],
+9:["СН при ВПС","Острая артериальная непроходимость","Коронарная недостаточность"],
+10:["Сосудисто-мозговая недостаточность","Ишемия пищеварения","Гиперволемия МКК при ВПС"],
+11:["Симптоматическая АГ","Коронарная недостаточность","Такаясу"],
+12:["Коронарная недостаточность","Сосудисто-мозговая недостаточность","Абдоминальная ишемия"],
+13:["ТЭЛА","Гиперволемия МКК при ППС","Острая артериальная непроходимость"],
+14:["ВПС, группа Фалло","ХАН н/к по Фонтену","Ишемия пищеварения"],
+15:["Ложные аневризмы","Брюшная ангина","ЛГ при ВПС"],
+16:["Коронарная недостаточность","Сосудисто-мозговая недостаточность","Гиперволемия МКК при ВПС"],
+17:["ХВН н/к","Коронарная недостаточность","Гиперволемия МКК при ППС"],
+18:["ТЭЛА","Сосудисто-мозговая недостаточность","Гиповолемия МКК, Петровский"],
+19:["Ложные аневризмы","Сосудисто-мозговая недостаточность","Коронарная недостаточность"],
+20:["Рентгенэндоваскулярные методы","Острая артериальная непроходимость","ЛГ при ВПС"]
+};
+
+function countSlots(until, days){
+  let n=0;const x=new Date(START);
+  for(;x<until;x.setDate(x.getDate()+1)) if(days.includes(x.getDay())) n++;
+  return n;
+}
+function topicMonFri(d){
+  const n=countSlots(d,[1,5]);
+  return TOPICS.filter(t=>t.id!=="icu")[n%(TOPICS.length-1)];
+}
+function topicWed(d){
+  const icu=TOPICS.find(t=>t.id==="icu");
+  const n=countSlots(d,[3]);
+  return n%2===0?icu:topicMonFri(d);
+}
+
+function weekdayTasks(d){
+  const wd=d.getDay();
+  const t=[];
+  const tm=(id,tag,time,text,extra)=>({id,tag,text:`<span class="time">${time}</span> ${text}`,extra});
+
+  if(wd>=1&&wd<=5){
+    t.push(tm("wake","режим","6:00–6:20","Подъём, вода, гигиена"));
+    t.push(tm("sport","тело","6:20–6:40","Спорт: 10 мин мобильность + сила + 5 мин дыхание"));
+    t.push(tm("prep","режим","6:40–6:50","Сборы"));
+    if(wd===1||wd===3||wd===5) t.push(tm("am_en","en","7:00–7:50","EN аудио (вход)",["bbc"]));
+    else t.push(tm("am_de","de","7:00–7:50","DE аудио (вход)",["nico","nach"]));
+    t.push(tm("work","режим","8:00–18:00","Работа"));
+    if(wd===1||wd===3||wd===5) t.push(tm("pm_en","en","18:00–18:50","EN аудио",["bbc"]));
+    else t.push(tm("pm_de","de","18:00–18:50","DE аудио",["nach"]));
+    t.push(tm("dinner","режим","18:50–19:00","Ужин"));
+    if(wd===1){const tp=topicMonFri(d);t.push(tm("sx","sx","19:00–20:00","ССХ: гайдлайн / статья — "+tp.t+" (бил. "+tp.b+")",tp.g));}
+    if(wd===2) t.push(tm("usmle","us","19:00–20:00","USMLE: 1 блок (вопросник + ошибки)"));
+    if(wd===3){const tp=topicWed(d);t.push(tm("sx","sx","19:00–20:00","ССХ: смежные / ОРИТ — "+tp.t,tp.g));}
+    if(wd===4) t.push(tm("usmle","us","19:00–20:00","USMLE: 1 блок"));
+    if(wd===5){const tp=topicMonFri(d);t.push(tm("sx","sx","19:00–20:00","ССХ: учебный план, 1 вопрос ГИА — "+tp.t+" (бил. "+tp.b+")",tp.g));}
+    if(wd===1) t.push(tm("enblock","en","20:00–20:40","EN: письмо / Anki",["wai","anki","awl"]));
+    if(wd===2) t.push(tm("deblock","de","20:00–20:40","DE: грамматика + Anki",["ling","anki","goethe"]));
+    if(wd===3) t.push(tm("enspeak","en","20:00–20:40","EN: speaking 20 мин + Anki",["italki","anki"]));
+    if(wd===4) t.push(tm("despeech","de","20:00–20:40","DE: аудирование + речь",["nach","nico"]));
+    if(wd===5) t.push(tm("enart","en","20:00–20:40","EN: статья / видео по специальности",["pubmed","eacts"]));
+    if(wd===1||wd===3||wd===5) t.push(tm("music","mu","20:40–21:20","Музыка"));
+    else t.push(tm("rest","режим","20:40–21:20","Отдых"));
+    if(wd===1) t.push(tm("echo","sx","21:20–22:00","Курсы ЭхоКГ"));
+    if(wd===2) t.push(tm("skills","sx","21:20–22:00","Навыки: узлы, швы, ментальная репетиция"));
+    if(wd===3) t.push(tm("ecg","sx","21:20–22:00","Курсы ЭКГ"));
+    if(wd===4) t.push(tm("skills","sx","21:20–22:00","Навыки: узлы, швы, ментальная репетиция"));
+    if(wd===5) t.push(tm("free","режим","21:20–22:00","Свободно"));
+  }
+  if(wd===6){
+    t.push(tm("sleepin","режим","6:00–7:00","Сон (без спорта)"));
+    t.push(tm("enkpi","en","7:00–7:50","EN KPI: Anki due, минуты слуха/письма за неделю",["anki","bc"]));
+    t.push(tm("diss","sx","8:00–18:00","Диссертация"));
+    t.push(tm("rest6","режим","18:00–22:00","Отдых (музыка по желанию, без нового объёма)"));
+  }
+  if(wd===0){
+    t.push(tm("sleepin","режим","6:00–7:00","Сон"));
+    t.push(tm("dekpi","de","7:00–7:50","DE KPI: Anki + Nicos Weg прогресс",["anki","nico"]));
+    t.push(tm("free","режим","8:00–21:20","Свободно / отдых"));
+    t.push(tm("plan","режим","21:20–22:00","Планирование недели"));
+  }
+  t.push(tm("hygiene","режим","22:00–22:30","Гигиена"));
+  t.push(tm("sleep","режим","22:30–23:00","Сон"));
+  return t;
+}
+
+let view=new Date(START), selected=new Date(START);
+const now=new Date();
+if(now>=START){view=new Date();selected=new Date();}
+
+function renderKpis(){
+  let days=0,doneDays=0,en=0,de=0,sx=0,enD=0,deD=0,sxD=0;
+  const today=new Date();
+  for(let i=0;i<400;i++){
+    const d=new Date(START);d.setDate(START.getDate()+i);if(d>today)break;
+    const t=weekdayTasks(d),rec=store[iso(d)]||{};days++;
+    if(t.every(x=>rec[x.id]))doneDays++;
+    t.forEach(x=>{if(x.tag==="en"){en++;if(rec[x.id])enD++}if(x.tag==="de"){de++;if(rec[x.id])deD++}if(x.tag==="sx"){sx++;if(rec[x.id])sxD++}});
+  }
+  const doneT=(store.giaDone||[]).length;
+  document.getElementById("kpis").innerHTML=`
+  <div class="kpi"><b>${doneDays}/${days||0}</b><span>Дни с 24.08.2026</span></div>
+  <div class="kpi"><b>${en?Math.round(enD/en*100):0}%</b><span>English</span><div class="bar"><i style="width:${en?enD/en*100:0}%"></i></div></div>
+  <div class="kpi"><b>${de?Math.round(deD/de*100):0}%</b><span>Deutsch</span><div class="bar de"><i style="width:${de?deD/de*100:0}%"></i></div></div>
+  <div class="kpi"><b>${doneT}/${TOPICS.length}</b><span>Темы ГИА</span><div class="bar sx"><i style="width:${doneT/TOPICS.length*100}%"></i></div></div>`;
+}
+function renderCal(){
+  const y=view.getFullYear(),m=view.getMonth();
+  document.getElementById("monthTitle").textContent=view.toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
+  const first=new Date(y,m,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
+  let html=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(n=>`<div class="dow">${n}</div>`).join("");
+  for(let i=0;i<42;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);
+    const rec=store[iso(d)]||{},t=weekdayTasks(d),n=t.filter(x=>rec[x.id]).length;
+    const before=d<new Date(START.getFullYear(),START.getMonth(),START.getDate());
+    html+=`<div class="day${d.getMonth()!==m||before?" out":""}${iso(d)===iso(selected)?" sel":""}" data-iso="${iso(d)}">${d.getDate()}<div class="dots">${t.slice(0,6).map((x,i)=>`<span class="dot${i<n?" on":""}"></span>`).join("")}</div></div>`;
+  }
+  document.getElementById("cal").innerHTML=html;
+  document.querySelectorAll(".day").forEach(el=>el.onclick=()=>{const[yy,mm,dd]=el.dataset.iso.split("-").map(Number);selected=new Date(yy,mm-1,dd);renderDay();renderCal()});
+}
+function renderDay(){
+  const t=weekdayTasks(selected),rec=store[iso(selected)]||{},mi=monthIndex(selected);
+  document.getElementById("dayTitle").textContent=selected.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"})+(mi>=1&&mi<=12?` · мес. ${mi}/12 от 24.08`:" · вне года плана");
+  document.getElementById("phase").textContent="Расписание недели: будни спорт 6:20, языки 7:00 и 18:00, блок 19:00, стоп 22:30.";
+  document.getElementById("tasks").innerHTML=t.map(x=>`<div class="task"><input type="checkbox" id="${x.id}" ${rec[x.id]?"checked":""}><label for="${x.id}"><span class="tag ${x.tag}">${x.tag}</span> ${x.text}${x.extra?links(x.extra):""}</label></div>`).join("");
+  t.forEach(x=>document.getElementById(x.id).onchange=e=>{store[iso(selected)]=store[iso(selected)]||{};store[iso(selected)][x.id]=e.target.checked;save();renderKpis();renderCal();renderMonth()});
+  const wd=selected.getDay();
+  let topic=null;
+  if(wd===1||wd===5) topic=topicMonFri(selected);
+  if(wd===3) topic=topicWed(selected);
+  document.getElementById("giaDay").innerHTML=topic?`<div class="topic"><b>${topic.t}</b><br>Билеты: ${topic.b}<br>${topic.src}<br>${links(topic.g)}
+  <p><button id="markgia">${(store.giaDone||[]).includes(topic.id)?"Снять отметку":"Тема разобрана"}</button></p></div>`:
+  wd===6?`<p>Суббота: диссертация 8:00–18:00, вечером отдых. ССХ не ставить.</p>`:
+  wd===0?`<p>Воскресенье: DE KPI утром, вечером план недели. ССХ нет.</p>`:
+  `<p>Сегодня USMLE (Вт/Чт) или навыки 21:20, не новый вопрос ГИА.</p>`;
+  const mg=document.getElementById("markgia");
+  if(mg) mg.onclick=()=>{store.giaDone=store.giaDone||[];const i=store.giaDone.indexOf(topic.id);if(i>=0)store.giaDone.splice(i,1);else store.giaDone.push(topic.id);save();renderDay();renderKpis();renderGiaList()};
+  renderMonth();
+}
+function renderMonth(){
+  const y=selected.getFullYear(),m=selected.getMonth();let tot=0,done=0,enH=0,deH=0,sxH=0;
+  for(let day=1;day<=new Date(y,m+1,0).getDate();day++){
+    const d=new Date(y,m,day);if(d<START)continue;
+    const t=weekdayTasks(d),rec=store[iso(d)]||{};
+    t.forEach(x=>{tot++;if(rec[x.id]){done++;if(x.tag==="en")enH+=.5;if(x.tag==="de")deH+=.45;if(x.tag==="sx")sxH+=.7}});
+  }
+  document.getElementById("monthKpi").innerHTML=`<p>Чек-лист ${tot?Math.round(done/tot*100):0}%</p>
+  <p>EN ~${enH.toFixed(1)} ч · DE ~${deH.toFixed(1)} ч · ССХ/дисс. ~${sxH.toFixed(1)} ч</p>
+  <div class="bar"><i style="width:${Math.min(100,enH/24*100)}%"></i></div>
+  <div class="bar de" style="margin-top:6px"><i style="width:${Math.min(100,deH/14*100)}%"></i></div>
+  <div class="bar sx" style="margin-top:6px"><i style="width:${Math.min(100,sxH/20*100)}%"></i></div>`;
+}
+function renderGiaList(){
+  const done=store.giaDone||[];
+  document.getElementById("giaList").innerHTML=TOPICS.map((x,i)=>`<div class="topic"><label><input type="checkbox" data-gid="${x.id}" ${done.includes(x.id)?"checked":""}> <b>${i+1}. ${x.t}</b></label><div class="sub">Билеты ${x.b} · ${x.src}</div>${links(x.g)}</div>`).join("");
+  document.querySelectorAll("[data-gid]").forEach(el=>el.onchange=()=>{store.giaDone=store.giaDone||[];const id=el.dataset.gid,i=store.giaDone.indexOf(id);if(el.checked&&i<0)store.giaDone.push(id);if(!el.checked&&i>=0)store.giaDone.splice(i,1);save();renderKpis()});
+  document.getElementById("tickets").innerHTML=Object.entries(TICKETS).map(([n,qs])=>`<p><b>Билет ${n}</b><br>1) ${qs[0]}<br>2) ${qs[1]}<br>3) ${qs[2]}</p>`).join("");
+}
+document.getElementById("prev").onclick=()=>{view.setMonth(view.getMonth()-1);renderCal()};
+document.getElementById("next").onclick=()=>{view.setMonth(view.getMonth()+1);renderCal()};
+document.getElementById("today").onclick=()=>{view=new Date();selected=now>=START?new Date():new Date(START);renderCal();renderDay();renderKpis()};
+document.getElementById("reset").onclick=()=>{delete store[iso(selected)];save();renderDay();renderCal();renderKpis()};
+document.getElementById("export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(store,null,2)],{type:"application/json"}));a.download="tracker.json";a.click()};
+document.querySelectorAll("#maintabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#maintabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");["today","week","gia","lang","src"].forEach(p=>document.getElementById("p-"+p).classList.toggle("hidden",b.dataset.p!==p))});
+renderKpis();renderCal();renderDay();renderGiaList();
+</script>
+</body>
+</html>
