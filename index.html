@@ -1,70 +1,191 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0e141c" />
-  <title>Календарь · привычки · языки · ГИА ССХ</title>
-  <style>
-    :root{--bg:#0e141c;--card:#182232;--line:#2a3b52;--en:#4aa3f0;--de:#e8c15a;--sx:#e07a6a;--ok:#3dcf8e;--tx:#e9eef6;--mu:#8ea0b8;--btn:#243044}
-    *{box-sizing:border-box}html{background:var(--bg)}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.45}
-    header{padding:calc(15px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#152033,var(--bg));position:sticky;top:0;z-index:2}
-    h1{margin:0 0 5px;font-size:1.15rem}.sub{margin:0;color:var(--mu);font-size:.86rem}.wrap{max-width:1160px;margin:auto;padding:12px 14px calc(35px + env(safe-area-inset-bottom))}a{color:#8ec7ff}
-    button{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--btn);color:var(--tx);font:inherit;cursor:pointer;touch-action:manipulation}button.primary{background:#1d4a86;border-color:#3b78c2}button.danger{background:#592d31}.tabs,.nav{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0}.tabs button.on{background:#1d4a86;border-color:#3b78c2}
-    .auth{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;background:#142032;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.82rem}.auth-left{min-width:0}.status{color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.status.ok{color:var(--ok)}.status.err{color:#ff9898}
-    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:10px 0}.kpi,.card{background:var(--card);border:1px solid var(--line);border-radius:13px}.kpi{padding:10px 11px}.kpi b{display:block;font-size:1.15rem}.kpi span{font-size:.74rem;color:var(--mu)}.bar{height:7px;background:#243044;border-radius:99px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--en)}.bar.de i{background:var(--de)}.bar.sx i{background:var(--sx)}
-    .grid{display:grid;grid-template-columns:1.18fr .82fr;gap:12px}.card{padding:12px 13px;margin-bottom:12px}h2{font-size:1rem;margin:0 0 8px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dow{text-align:center;color:var(--mu);font-size:.68rem}.day{min-height:51px;background:#141c28;border:1px solid var(--line);border-radius:8px;padding:4px 5px;font-size:.74rem;cursor:pointer;touch-action:manipulation}.day.sel{outline:2px solid var(--en)}.day.out{opacity:.35}.dots{display:flex;gap:3px;margin-top:4px}.dot{width:6px;height:6px;border-radius:50%;background:#31425c}.dot.on{background:var(--ok)}
-    .task{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #243044;font-size:.87rem}.task:last-child{border:0}.task input{margin-top:3px;width:18px;height:18px;accent-color:var(--ok)}.task label{flex:1;cursor:pointer}.tag{display:inline-block;font-size:.65rem;padding:1px 5px;border-radius:99px;background:#243044;color:var(--mu);white-space:nowrap}.tag.en{background:#16324f;color:#9fd0ff}.tag.de{background:#3d3314;color:#ffe08a}.tag.sx{background:#4a2420;color:#ffc2ba}.tag.us{background:#2a2150;color:#c5b7ff}.tag.mu{background:#3a1d30;color:#f3b4d2}.time{color:var(--mu);font-variant-numeric:tabular-nums}.links{font-size:.78rem;margin-top:2px}
-    table{width:100%;border-collapse:collapse;font-size:.78rem}th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}.topic{padding:8px 0;border-bottom:1px solid #243044}.hidden{display:none}.warn{color:#ffd38a;font-size:.84rem}
-    @media(max-width:800px){.grid{grid-template-columns:1fr}.auth{align-items:flex-start;flex-direction:column}.auth button{width:100%}header{position:static}.wrap{padding-left:10px;padding-right:10px}.card{padding:11px}.day{min-height:47px;font-size:.7rem}.nav button{padding:7px 8px}table{font-size:.7rem;display:block;overflow-x:auto;white-space:nowrap}.kpis{grid-template-columns:repeat(2,1fr)}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e141c">
+<title>Трекер привычек</title>
+<style>
+:root{--bg:#0e141c;--card:#182232;--line:#2a3b52;--tx:#e9eef6;--mu:#8ea0b8;--ok:#3dcf8e;--btn:#243044;--acc:#4aa3f0}
+*{box-sizing:border-box}html{background:var(--bg)}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.4;-webkit-text-size-adjust:100%}
+.wrap{max-width:900px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 12px calc(40px + env(safe-area-inset-bottom))}
+h1{font-size:1.2rem;margin:0 0 8px}h2{font-size:1rem;margin:0 0 8px}.sub{color:var(--mu);font-size:.83rem}
+button{font:inherit;color:var(--tx);background:var(--btn);border:1px solid var(--line);border-radius:10px;padding:8px 11px;cursor:pointer;touch-action:manipulation}
+button.primary{background:#1d4a86;border-color:#3b78c2}button.on{background:#1d4a86;border-color:#3b78c2}
+.auth{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#142032;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:10px;font-size:.82rem}
+.status{color:var(--mu)}.status.ok{color:var(--ok)}.status.err{color:#ff9898}
+.tabs,.nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.nav strong{flex:1;text-align:center;min-width:140px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.hidden{display:none}
+.summary{display:flex;gap:14px;align-items:center}
+.ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ring div{width:62px;height:62px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:700;font-size:1.1rem}
+.habit-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.habit-name{font-weight:650}.cnt{font-variant-numeric:tabular-nums;font-weight:700}.cnt.done{color:var(--ok)}
+.bar{height:7px;background:#243044;border-radius:99px;overflow:hidden;margin:7px 0 9px}.bar i{display:block;height:100%;border-radius:99px;transition:width .25s}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.d{padding:6px 0;border-radius:10px;text-align:center;font-size:.72rem;line-height:1.15;color:var(--mu);background:#141c28}
+.d b{display:block;font-size:.95rem;color:var(--tx)}.d.today{outline:1px solid var(--acc)}.d.on{color:#06210f;background:var(--ok);border-color:var(--ok)}.d.on b{color:#06210f}.d:disabled{opacity:.35}
+.mrow{padding:9px 0;border-bottom:1px solid #243044}.mrow:last-child{border:0}.mrow .meta{display:flex;justify-content:space-between;gap:8px;font-size:.88rem}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.hd{font-size:.68rem;color:var(--mu);text-align:center}.hc{aspect-ratio:1;border-radius:7px;display:grid;place-items:center;font-size:.72rem;background:#141c28;color:var(--mu)}
+.trend{display:flex;gap:8px;align-items:flex-end;height:130px}.tb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:.7rem;color:var(--mu)}.tb i{width:100%;border-radius:7px 7px 0 0;background:var(--acc);min-height:2px}
+label.set{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #243044}label.set input{width:64px;font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:#101826;color:var(--tx);text-align:center}
+@media(max-width:560px){.auth{flex-direction:column;align-items:stretch}.nav strong{order:-1;flex-basis:100%}}
+</style>
 </head>
 <body>
-<header><div class="wrap" style="padding:0"><h1>Календарь: привычки, языки и ГИА ССХ</h1><p class="sub">Старт: 24 августа 2026 · расписание недели · синхронизация через Google</p><div class="auth"><div class="auth-left"><div id="userText">Войдите через Google, чтобы синхронизировать прогресс между устройствами.</div><div id="syncStatus" class="status">Локальный режим</div></div><button id="authBtn" class="primary">Войти через Google</button></div></div></header>
 <div class="wrap">
-  <div class="tabs" id="tabs"><button class="on" data-panel="today">Сегодня</button><button data-panel="week">Неделя</button><button data-panel="gia">ССХ / ГИА</button><button data-panel="lang">Языки</button><button data-panel="sources">Источники</button></div>
-  <div class="kpis" id="kpis"></div>
-  <div id="todayPanel"><div class="grid"><div><div class="card"><div class="nav"><button id="prev">←</button><strong id="monthTitle"></strong><button id="next">→</button><button id="goToday">Сегодня</button><button id="exportBtn">Резервная копия</button><button id="resetDay" class="danger">Сброс дня</button></div><div class="cal" id="cal"></div></div><div class="card"><h2 id="dayTitle"></h2><p id="phase" class="sub"></p><div id="tasks"></div></div></div><div><div class="card"><h2>Тема ССХ / ГИА</h2><div id="giaDay"></div></div><div class="card"><h2>KPI месяца</h2><div id="monthKpi"></div></div></div></div></div>
-  <div id="weekPanel" class="hidden"><div class="card"><h2>Эталон недели</h2><table><tr><th>Время</th><th>Пн</th><th>Вт</th><th>Ср</th><th>Чт</th><th>Пт</th><th>Сб</th><th>Вс</th></tr><tr><td>6:00–6:20</td><td colspan="5">Подъём, вода, гигиена</td><td>Сон</td><td>Сон</td></tr><tr><td>6:20–6:40</td><td colspan="5">Спорт</td><td>Сон</td><td>Сон</td></tr><tr><td>7:00–7:50</td><td>EN аудио</td><td>DE аудио</td><td>EN аудио</td><td>DE аудио</td><td>EN аудио</td><td>EN KPI</td><td>DE KPI</td></tr><tr><td>8:00–18:00</td><td colspan="5">Работа</td><td>Диссертация</td><td>Свободно</td></tr><tr><td>18:00–18:50</td><td>EN аудио</td><td>DE аудио</td><td>EN аудио</td><td>DE аудио</td><td>EN аудио</td><td>Отдых</td><td>Отдых</td></tr><tr><td>19:00–20:00</td><td>ССХ: статья / гайдлайн</td><td>USMLE</td><td>ССХ / ОРИТ</td><td>USMLE</td><td>ССХ: 1 вопрос ГИА</td><td>Отдых</td><td>Отдых</td></tr><tr><td>20:00–20:40</td><td>EN письмо/Anki</td><td>DE грамматика</td><td>EN speaking</td><td>DE слух/речь</td><td>EN специальность</td><td>Отдых</td><td>Отдых</td></tr><tr><td>20:40–21:20</td><td>Музыка</td><td>Отдых</td><td>Музыка</td><td>Отдых</td><td>Музыка</td><td>Отдых</td><td>Отдых</td></tr><tr><td>21:20–22:00</td><td>ЭхоКГ</td><td>Навыки</td><td>ЭКГ</td><td>Навыки</td><td>Свободно</td><td>Отдых</td><td>План недели</td></tr><tr><td>22:00–23:00</td><td colspan="7">Гигиена 22:00–22:30 · сон 22:30</td></tr></table></div></div>
-  <div id="giaPanel" class="hidden"><div class="card"><h2>Модули ГИА</h2><p class="sub">Отмечайте тему после разбора. Отметка синхронизируется после входа.</p><div id="giaList"></div></div></div>
-  <div id="langPanel" class="hidden"><div class="card"><h2>12 месяцев языков</h2><table><tr><th>Месяцы</th><th>English B1→C1</th><th>Deutsch A0→B2</th></tr><tr><td>1–3</td><td>Murphy, AWL, письмо 80 слов</td><td>Nicos Weg A1</td></tr><tr><td>4–6</td><td>B2, статья ССХ, OET letter</td><td>Nicos Weg A2</td></tr><tr><td>7–9</td><td>B2+/C1, IMRaD, speaking</td><td>B1</td></tr><tr><td>10–12</td><td>C1 mock, cover letter</td><td>Вход B2</td></tr></table></div></div>
-  <div id="sourcesPanel" class="hidden"><div class="card"><h2>Языки</h2><ul><li><a target="_blank" href="https://learnenglish.britishcouncil.org">British Council</a> · <a target="_blank" href="https://www.bbc.co.uk/learningenglish">BBC Learning English</a> · <a target="_blank" href="https://writeandimprove.com">Write & Improve</a> · <a target="_blank" href="https://oet.com/test-doctors">OET Medicine</a></li><li><a target="_blank" href="https://www.dw.com/nico">Nicos Weg</a> · <a target="_blank" href="https://www.dw.com/de/deutsch-lernen/nachrichten/s-8030">DW Nachrichten langsam</a> · <a target="_blank" href="https://www.goethe.de/en/spr/ueb.html">Goethe</a> · <a target="_blank" href="https://apps.ankiweb.net">Anki</a></li></ul><h2>ССХ</h2><ul><li><a target="_blank" href="https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines">ESC</a> · <a target="_blank" href="https://www.eacts.org">EACTS</a> · <a target="_blank" href="https://esvs.org/guidelines/">ESVS</a> · <a target="_blank" href="https://pubmed.ncbi.nlm.nih.gov">PubMed</a></li><li>Бокерия; Белов; Покровский «Клиническая ангиология»; Кириенко/Савельев; Cohn; Kirklin; Rutherford; Braunwald.</li></ul></div></div>
-</div>
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  <h1>Трекер привычек</h1>
+  <div class="auth"><div><div id="userText">Войдите через Google для синхронизации между устройствами.</div><div id="syncStatus" class="status">Локальный режим</div></div><button id="authBtn" class="primary">Войти через Google</button></div>
+  <div class="tabs" id="tabs"><button class="on" data-p="week">Неделя</button><button data-p="month">Месяц</button><button data-p="settings">Настройки</button></div>
 
-  const firebaseConfig={apiKey:"AIzaSyCejoXqcApb_o3YokEORX8FZgQHkIAX3qI",authDomain:"study-calendar-7a745.firebaseapp.com",projectId:"study-calendar-7a745",storageBucket:"study-calendar-7a745.firebasestorage.app",messagingSenderId:"22607368037",appId:"1:22607368037:web:f2c3c17aa795542116db8c"};
-  const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
-  const START=new Date(2026,7,24),LOCAL_KEY="study_calendar_aug24_v2";
-  let store=JSON.parse(localStorage.getItem(LOCAL_KEY)||"{}"),user=null,unsub=null,saving=false;
-  const $=id=>document.getElementById(id), iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-  const mi=d=>(d.getFullYear()*12+d.getMonth())-(START.getFullYear()*12+START.getMonth())+1;
-  const persistLocal=()=>localStorage.setItem(LOCAL_KEY,JSON.stringify(store));
-  function status(t,kind=""){const el=$("syncStatus");el.textContent=t;el.className="status "+kind}
-  async function persistCloud(){persistLocal();if(!user||saving)return;try{saving=true;status("Синхронизация…");await setDoc(doc(db,"users",user.uid,"calendarProgress","main"),{data:store,updatedAt:serverTimestamp()},{merge:true});status("Синхронизировано", "ok")}catch(e){console.error(e);status("Ошибка синхронизации: "+e.message,"err")}finally{saving=false}}
-  const L={bbc:["BBC","https://www.bbc.co.uk/learningenglish"],anki:["Anki","https://apps.ankiweb.net"],awl:["AWL","https://www.eapfoundation.com/vocab/academic/awllists/"],wai:["Write & Improve","https://writeandimprove.com"],oet:["OET","https://oet.com/test-doctors"],nico:["Nicos Weg","https://www.dw.com/nico"],nach:["DW langsam","https://www.dw.com/de/deutsch-lernen/nachrichten/s-8030"],goethe:["Goethe","https://www.goethe.de/en/spr/ueb.html"],ling:["Lingolia","https://deutsch.lingolia.com/en/"],italki:["italki","https://www.italki.com"],esc:["ESC","https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines"],eacts:["EACTS","https://www.eacts.org"],esvs:["ESVS","https://esvs.org/guidelines/"],pubmed:["PubMed","https://pubmed.ncbi.nlm.nih.gov"]};
-  const links=ks=>`<div class="links">→ ${ks.map(k=>`<a target="_blank" href="${L[k][1]}">${L[k][0]}</a>`).join(" · ")}</div>`;
-  const TOPICS=[
-    ["aaa","Аневризмы брюшной аорты","1",["esvs","pubmed"]],["asc","Аневризмы восходящей аорты","2",["esc","eacts"]],["arch","Аневризмы дуги + защита мозга","3",["eacts","pubmed"]],["tela","ТЭЛА","1, 7, 13, 18",["esc","pubmed"]],["chd_hypo","Гиповолемия БКК при ВПС","1",["pubmed"]],["cli","ХАН н/к, Фонтен, Лериш","2, 14",["esvs"]],["mv","Митральные пороки по Петровскому","2, 18",["esc","eacts"]],["shunt","Шунтирование при ВПС","3",["pubmed"]],["hf","СН при приобретённых пороках","3, 8",["esc"]],["cad","Коронарная недостаточность, реваскуляризация","4–6, 8–9, 11–12, 16–17, 19",["esc","eacts"]],["mes","Абдоминальная ишемия / брюшная ангина","4, 6, 8, 10, 12, 14, 15",["esvs"]],["carotid","Сосудисто-мозговая недостаточность","4, 6, 10, 12, 16, 18, 19",["esvs"]],["tak","Такаясу","5, 11",["pubmed"]],["htn","Симптоматическая АГ","5, 11",["esc"]],["mcs","КМП, терминальная СН, MCS","7",["esc","eacts"]],["pseudo","Ложные аневризмы","7, 15, 19",["esvs"]],["acute","Острая артериальная непроходимость","9, 13, 20",["esvs"]],["fallot","ВПС, группа Фалло","9, 14",["esc"]],["hyper","Гиперволемия МКК при ВПС","10, 16",["esc"]],["ph","ЛГ при ВПС","15, 20",["esc"]],["cvi","ХВН н/к","17",["esvs"]],["endo","Рентгенэндоваскулярные методы","20",["esc","esvs"]],["icu","ОРИТ ССХ: LCOS, шок, кровотечение, ИВЛ","Среда",["esc","eacts"]]
-  ].map(([id,t,b,g])=>({id,t,b,g}));
-  function topicFor(d){const w=d.getDay();if(w!==1&&w!==3&&w!==5)return null;let n=0;for(let x=new Date(START);x<d;x.setDate(x.getDate()+1))if([1,3,5].includes(x.getDay()))n++;if(w===3&&Math.floor(n/3)%2===0)return TOPICS.find(x=>x.id==="icu");return TOPICS[n%(TOPICS.length-1)]}
-  function task(id,tag,time,text,extra){return{id,tag,text:`<span class="time">${time}</span> ${text}`,extra}}
-  function tasksFor(d){const w=d.getDay(),t=[];if(w>=1&&w<=5){t.push(task("wake","режим","6:00–6:20","Подъём, вода, гигиена"),task("sport","тело","6:20–6:40","Спорт: мобильность + сила + дыхание"),task("prep","режим","6:40–6:50","Сборы"));if([1,3,5].includes(w))t.push(task("am_en","en","7:00–7:50","EN аудио",["bbc"]));else t.push(task("am_de","de","7:00–7:50","DE аудио",["nico","nach"]));t.push(task("work","режим","8:00–18:00","Работа"));if([1,3,5].includes(w))t.push(task("pm_en","en","18:00–18:50","EN аудио",["bbc"]));else t.push(task("pm_de","de","18:00–18:50","DE аудио",["nach"]));t.push(task("dinner","режим","18:50–19:00","Ужин"));const tp=topicFor(d);if([1,3,5].includes(w))t.push(task("sx","sx","19:00–20:00",w===3?`ССХ: смежные / ОРИТ — ${tp.t}`:`ССХ: гайдлайн / вопрос ГИА — ${tp.t} (бил. ${tp.b})`,tp.g));else t.push(task("usmle","us","19:00–20:00","USMLE: 1 блок (вопросник + разбор ошибок)"));if(w===1)t.push(task("even","en","20:00–20:40","EN: письмо / Anki",["wai","anki","awl"]));if(w===2)t.push(task("even","de","20:00–20:40","DE: грамматика + Anki",["ling","goethe","anki"]));if(w===3)t.push(task("even","en","20:00–20:40","EN: speaking + Anki",["italki","anki"]));if(w===4)t.push(task("even","de","20:00–20:40","DE: аудирование + речь",["nico","nach"]));if(w===5)t.push(task("even","en","20:00–20:40","EN: статья/видео по специальности",["pubmed","eacts"]));if([1,3,5].includes(w))t.push(task("music","mu","20:40–21:20","Музыка"));else t.push(task("rest","режим","20:40–21:20","Отдых"));if(w===1)t.push(task("echo","sx","21:20–22:00","Курсы ЭхоКГ"));if(w===2||w===4)t.push(task("skills","sx","21:20–22:00","Навыки: узлы, швы, ментальная репетиция"));if(w===3)t.push(task("ecg","sx","21:20–22:00","Курсы ЭКГ"));if(w===5)t.push(task("free","режим","21:20–22:00","Свободно"))}else if(w===6){t.push(task("enkpi","en","7:00–7:50","EN KPI: Anki due, минуты слуха/письма",["anki"]),task("diss","sx","8:00–18:00","Диссертация"),task("rest6","режим","18:00–22:00","Отдых"))}else{t.push(task("dekpi","de","7:00–7:50","DE KPI: Anki + Nicos Weg",["anki","nico"]),task("free","режим","8:00–21:20","Свободно / отдых"),task("plan","режим","21:20–22:00","Планирование недели"))}t.push(task("hygiene","режим","22:00–22:30","Гигиена"),task("sleep","режим","22:30–23:00","Сон"));return t}
-  let view=new Date(START),selected=new Date(START);if(new Date()>=START){view=new Date();selected=new Date()}
-  function renderKPI(){let e=0,ed=0,g=0,gd=0,s=0,sd=0;for(let i=0;i<370;i++){const d=new Date(START);d.setDate(START.getDate()+i);if(d>new Date())break;const r=store[iso(d)]||{};tasksFor(d).forEach(x=>{if(x.tag==="en"){e++;if(r[x.id])ed++}if(x.tag==="de"){g++;if(r[x.id])gd++}if(x.tag==="sx"){s++;if(r[x.id])sd++}})}const p=(a,b)=>b?Math.round(a/b*100):0;$("kpis").innerHTML=`<div class="kpi"><b>${(store.giaDone||[]).length}/${TOPICS.length}</b><span>Темы ГИА</span><div class="bar sx"><i style="width:${(store.giaDone||[]).length/TOPICS.length*100}%"></i></div></div><div class="kpi"><b>${p(ed,e)}%</b><span>English</span><div class="bar"><i style="width:${p(ed,e)}%"></i></div></div><div class="kpi"><b>${p(gd,g)}%</b><span>Deutsch</span><div class="bar de"><i style="width:${p(gd,g)}%"></i></div></div><div class="kpi"><b>${p(sd,s)}%</b><span>ССХ / навыки</span><div class="bar sx"><i style="width:${p(sd,s)}%"></i></div></div>`}
-  function renderCal(){const y=view.getFullYear(),m=view.getMonth(),first=new Date(y,m,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));$("monthTitle").textContent=view.toLocaleDateString("ru-RU",{month:"long",year:"numeric"});let h=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(x=>`<div class="dow">${x}</div>`).join("");for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const a=tasksFor(d),r=store[iso(d)]||{},done=a.filter(x=>r[x.id]).length;h+=`<div class="day ${d.getMonth()!==m||d<START?"out":""} ${iso(d)===iso(selected)?"sel":""}" data-date="${iso(d)}">${d.getDate()}<div class="dots">${a.slice(0,6).map((x,j)=>`<i class="dot ${j<done?"on":""}"></i>`).join("")}</div></div>`}$("cal").innerHTML=h;document.querySelectorAll("[data-date]").forEach(x=>x.onclick=()=>{const [y,m,d]=x.dataset.date.split("-").map(Number);selected=new Date(y,m-1,d);render()})}
-  function renderTasks(){const a=tasksFor(selected),r=store[iso(selected)]||{};$("dayTitle").textContent=selected.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});$("phase").textContent=`Месяц ${Math.max(1,mi(selected))}/12 от 24.08.2026`;$("tasks").innerHTML=a.map(x=>`<div class="task"><input id="x-${x.id}" type="checkbox" ${r[x.id]?"checked":""}><label for="x-${x.id}"><span class="tag ${x.tag}">${x.tag}</span> ${x.text}${x.extra?links(x.extra):""}</label></div>`).join("");a.forEach(x=>$("x-"+x.id).onchange=async ev=>{store[iso(selected)]=store[iso(selected)]||{};store[iso(selected)][x.id]=ev.target.checked;await persistCloud();renderKPI();renderCal();renderMonth()})}
-  function renderGiaDay(){const tp=topicFor(selected);if(!tp){$("giaDay").innerHTML="<p class='sub'>Сегодня без нового вопроса ГИА.</p>";return}const done=(store.giaDone||[]).includes(tp.id);$("giaDay").innerHTML=`<div class="topic"><b>${tp.t}</b><br><span class="sub">Билеты: ${tp.b}</span>${links(tp.g)}<p><button id="topicDone">${done?"Снять отметку":"Тема разобрана"}</button></p></div>`;$("topicDone").onclick=async()=>{store.giaDone=store.giaDone||[];const i=store.giaDone.indexOf(tp.id);if(i<0)store.giaDone.push(tp.id);else store.giaDone.splice(i,1);await persistCloud();render()}}
-  function renderMonth(){let n=0,d=0;const y=selected.getFullYear(),m=selected.getMonth();for(let day=1;day<=new Date(y,m+1,0).getDate();day++){const x=new Date(y,m,day);if(x<START)continue;const a=tasksFor(x),r=store[iso(x)]||{};n+=a.length;d+=a.filter(q=>r[q.id]).length}$("monthKpi").innerHTML=`<p>Закрытие чек-листа: <b>${n?Math.round(d/n*100):0}%</b></p><p class="sub">Цель: EN ~24 ч · DE ~14 ч · ССХ/навыки ~20 ч за месяц.</p>`}
-  function renderGiaList(){const done=store.giaDone||[];$("giaList").innerHTML=TOPICS.map((t,i)=>`<div class="topic"><label><input data-topic="${t.id}" type="checkbox" ${done.includes(t.id)?"checked":""}> <b>${i+1}. ${t.t}</b></label><div class="sub">Билеты: ${t.b}</div>${links(t.g)}</div>`).join("");document.querySelectorAll("[data-topic]").forEach(el=>el.onchange=async()=>{store.giaDone=store.giaDone||[];const i=store.giaDone.indexOf(el.dataset.topic);if(el.checked&&i<0)store.giaDone.push(el.dataset.topic);if(!el.checked&&i>=0)store.giaDone.splice(i,1);await persistCloud();renderKPI()})}
-  function render(){renderKPI();renderCal();renderTasks();renderGiaDay();renderMonth();renderGiaList()}
-  $("prev").onclick=()=>{view.setMonth(view.getMonth()-1);renderCal()};$("next").onclick=()=>{view.setMonth(view.getMonth()+1);renderCal()};$("goToday").onclick=()=>{view=new Date();selected=new Date();render()};$("resetDay").onclick=async()=>{delete store[iso(selected)];await persistCloud();render()};$("exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(store,null,2)],{type:"application/json"}));a.download="study-calendar-backup.json";a.click()};
-  document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");["today","week","gia","lang","sources"].forEach(x=>$(x+"Panel").classList.toggle("hidden",x!==b.dataset.panel))});
-  $("authBtn").onclick=async()=>{try{if(user)await signOut(auth);else await signInWithPopup(auth,provider)}catch(e){console.error(e);status("Ошибка входа: "+e.message,"err")}};
-  onAuthStateChanged(auth,u=>{if(unsub){unsub();unsub=null}user=u;if(!u){$("authBtn").textContent="Войти через Google";$("userText").textContent="Войдите через Google, чтобы синхронизировать прогресс между устройствами.";status("Локальный режим");return}$("authBtn").textContent="Выйти";$("userText").textContent="Выполнен вход: "+(u.email||"Google-пользователь");status("Загрузка облачного прогресса…");const ref=doc(db,"users",u.uid,"calendarProgress","main");let first=true;unsub=onSnapshot(ref,async snap=>{if(first){first=false;if(snap.exists()&&snap.data().data){store=snap.data().data;persistLocal();status("Синхронизировано","ok");render()}else{await persistCloud();status("Синхронизировано","ok")}}else if(snap.exists()&&snap.data().data){store=snap.data().data;persistLocal();status("Синхронизировано","ok");render()}},e=>status("Ошибка Firestore: "+e.message,"err"))});
-  render();
+  <section id="weekP">
+    <div class="nav"><button id="wPrev">←</button><strong id="wTitle"></strong><button id="wNext">→</button><button id="wNow">Сегодня</button></div>
+    <div class="card summary"><div class="ring" id="ring"><div id="ringTxt">0%</div></div><div><b id="sumTitle"></b><div class="sub" id="sumSub"></div><div class="sub" id="streak"></div></div></div>
+    <div id="habits"></div>
+  </section>
+
+  <section id="monthP" class="hidden">
+    <div class="nav"><button id="mPrev">←</button><strong id="mTitle"></strong><button id="mNext">→</button><button id="mNow">Этот месяц</button></div>
+    <div class="card summary"><div class="ring" id="mRing"><div id="mRingTxt">0%</div></div><div><b>Индекс выполнения месяца</b><div class="sub" id="mSub"></div></div></div>
+    <div class="card"><h2>По привычкам</h2><div id="mRows"></div></div>
+    <div class="card"><h2>Активность по дням</h2><div class="heat" id="heat"></div><div class="sub" style="margin-top:6px">Чем ярче день, тем больше привычек выполнено.</div></div>
+    <div class="card"><h2>Динамика: 6 месяцев</h2><div class="trend" id="trend"></div></div>
+  </section>
+
+  <section id="settingsP" class="hidden">
+    <div class="card"><h2>Недельные нормы</h2><div id="targets"></div><p class="sub">Изменение нормы пересчитывает прогресс и за прошлые периоды.</p></div>
+    <div class="card"><h2>Данные</h2><div class="nav"><button id="exportBtn">Скачать копию</button><button id="importBtn">Загрузить копию</button><input type="file" id="importFile" accept="application/json" class="hidden"></div></div>
+  </section>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={apiKey:"AIzaSyCejoXqcApb_o3YokEORX8FZgQHkIAX3qI",authDomain:"study-calendar-7a745.firebaseapp.com",projectId:"study-calendar-7a745",storageBucket:"study-calendar-7a745.firebasestorage.app",messagingSenderId:"22607368037",appId:"1:22607368037:web:f2c3c17aa795542116db8c"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
+
+const KEY="habit_tracker_v1";
+const DAYS=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+const MONTHS=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const HABITS=[
+ {id:"en",icon:"🇬🇧",name:"Английский",sub:"30 минут",target:7,color:"#4aa3f0"},
+ {id:"speak",icon:"🗣️",name:"Разговорная практика (English)",sub:"рекомендуется вторник и суббота, но можно в любой день",target:2,color:"#7aa7ff"},
+ {id:"pool",icon:"🏊",name:"Бассейн",sub:"2 занятия",target:2,color:"#35c2c2"},
+ {id:"sx",icon:"🫀",name:"ССХ: подготовка к ГИА",sub:"один вопрос / модуль",target:1,color:"#e07a6a"},
+ {id:"skills",icon:"🪡",name:"Практические навыки",sub:"тренинг",target:1,color:"#f0a35a"},
+ {id:"echo",icon:"📈",name:"Курсы ЭхоКГ и ЭКГ",sub:"одно занятие",target:1,color:"#b58cf0"},
+ {id:"diss",icon:"📚",name:"Диссертация",sub:"один большой блок",target:1,color:"#e8c15a"},
+ {id:"usmle",icon:"🩺",name:"USMLE",sub:"один блок",target:1,color:"#78d36c"}
+];
+
+const $=id=>document.getElementById(id);
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const addDays=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
+const weekStart=d=>addDays(d,-((d.getDay()+6)%7));
+const sod=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const short=d=>d.getDate()+" "+MONTHS[d.getMonth()].slice(0,3).toLowerCase();
+
+function norm(s){s=s||{};return{logs:s.logs||{},targets:s.targets||{}}}
+let store;try{store=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){store=norm(null)}
+let user=null,unsub=null,timer=null,weekAnchor=weekStart(new Date()),monthAnchor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+
+const tgt=h=>Number(store.targets[h.id]!==undefined?store.targets[h.id]:h.target);
+const has=(id,s)=>!!(store.logs[id]&&store.logs[id][s]);
+function countRange(id,from,to){let c=0;const l=store.logs[id]||{};for(const k in l){if(!l[k])continue;const p=k.split("-").map(Number);const t=new Date(p[0],p[1]-1,p[2]);if(t>=from&&t<=to)c++}return c}
+const weekCount=(id,ws)=>countRange(id,ws,addDays(ws,6));
+
+function status(t,k){const e=$("syncStatus");e.textContent=t;e.className="status "+(k||"")}
+function saveLocal(){localStorage.setItem(KEY,JSON.stringify(store))}
+function saveSoon(){saveLocal();if(!user)return;clearTimeout(timer);status("Синхронизация…");timer=setTimeout(async()=>{try{await setDoc(doc(db,"users",user.uid,"calendarProgress","tracker"),{data:store,updatedAt:serverTimestamp()});status("Синхронизировано","ok")}catch(e){console.error(e);status("Ошибка синхронизации: "+e.message,"err")}},500)}
+
+function ring(el,txtEl,pct){const c=pct>=80?"#3dcf8e":pct>=50?"#e8c15a":"#e07a6a";el.style.background="conic-gradient("+c+" "+(pct*3.6)+"deg,#243044 0deg)";txtEl.textContent=pct+"%"}
+
+function weekScore(ws){let s=0,t=0;HABITS.forEach(h=>{const T=tgt(h);t+=T;s+=Math.min(weekCount(h.id,ws),T)});return t?Math.round(s/t*100):0}
+
+function renderWeek(){
+  const today=sod(new Date()),days=[0,1,2,3,4,5,6].map(i=>addDays(weekAnchor,i));
+  $("wTitle").textContent=short(days[0])+" – "+short(days[6])+" "+days[6].getFullYear();
+  const score=weekScore(weekAnchor);ring($("ring"),$("ringTxt"),score);
+  let full=0;HABITS.forEach(h=>{if(weekCount(h.id,weekAnchor)>=tgt(h))full++});
+  $("sumTitle").textContent="Выполнено норм: "+full+" из "+HABITS.length;
+  $("sumSub").textContent="Любая привычка засчитывается в любой день недели.";
+  let st=0,w=addDays(weekStart(today),-7);if(weekScore(weekStart(today))>=80)st=1;
+  for(let i=0;i<104;i++){if(weekScore(w)>=80){st++;w=addDays(w,-7)}else break}
+  $("streak").textContent="Серия недель с результатом ≥80%: "+st;
+  $("habits").innerHTML=HABITS.map(h=>{const T=tgt(h),n=weekCount(h.id,weekAnchor),p=T?Math.min(100,Math.round(n/T*100)):0;
+    return '<div class="card"><div class="habit-head"><div><span class="habit-name">'+h.icon+' '+h.name+'</span><div class="sub">'+h.sub+'</div></div><div class="cnt '+(n>=T?"done":"")+'">'+n+'/'+T+(n>=T?" ✓":"")+'</div></div>'+
+    '<div class="bar"><i style="width:'+p+'%;background:'+h.color+'"></i></div>'+
+    '<div class="days">'+days.map((d,i)=>{const s=iso(d),f=d>today;return '<button class="d '+(has(h.id,s)?"on":"")+' '+(s===iso(today)?"today":"")+'" '+(f?"disabled":"")+' data-h="'+h.id+'" data-d="'+s+'">'+DAYS[i]+'<b>'+d.getDate()+'</b></button>'}).join("")+'</div></div>'}).join("");
+}
+
+function monthStats(y,m){
+  const now=sod(new Date()),dim=new Date(y,m+1,0).getDate(),cur=y*12+m,nc=now.getFullYear()*12+now.getMonth();
+  const eff=cur>nc?0:cur===nc?now.getDate():dim,first=new Date(y,m,1),last=new Date(y,m,dim);
+  let sm=0,st=0;
+  const rows=HABITS.map(h=>{const T=tgt(h),done=countRange(h.id,first,last),target=T*eff/7;
+    let a=weekStart(first);if(a<first)a=addDays(a,7);let wt=0,wo=0;
+    for(let mon=a;mon.getMonth()===m&&mon<=now;mon=addDays(mon,7)){wt++;if(weekCount(h.id,mon)>=T)wo++}
+    sm+=Math.min(done,target);st+=target;
+    return{h:h,done:done,target:target,pct:eff&&target?Math.min(100,Math.round(done/target*100)):0,wt:wt,wo:wo}});
+  return{rows:rows,eff:eff,dim:dim,index:st?Math.round(sm/st*100):0};
+}
+
+function renderMonth(){
+  const y=monthAnchor.getFullYear(),m=monthAnchor.getMonth(),S=monthStats(y,m);
+  $("mTitle").textContent=MONTHS[m]+" "+y;ring($("mRing"),$("mRingTxt"),S.index);
+  const pm=new Date(y,m-1,1),P=monthStats(pm.getFullYear(),pm.getMonth()),d=S.index-P.index;
+  $("mSub").textContent=S.eff?("Прошлый месяц: "+P.index+"% · изменение "+(d>0?"+":"")+d+" п.п."):"Месяц ещё не начался.";
+  $("mRows").innerHTML=S.rows.map(r=>'<div class="mrow"><div class="meta"><span>'+r.h.icon+' '+r.h.name+'</span><b>'+r.pct+'%</b></div><div class="bar"><i style="width:'+r.pct+'%;background:'+r.h.color+'"></i></div><div class="sub">Факт '+r.done+' · цель к этой дате ≈ '+Math.round(r.target)+' · недель с выполненной нормой '+r.wo+'/'+r.wt+'</div></div>').join("");
+  const first=new Date(y,m,1),pad=(first.getDay()+6)%7;let h=DAYS.map(x=>'<div class="hd">'+x+'</div>').join("");
+  for(let k=0;k<pad;k++)h+='<div></div>';
+  for(let i=1;i<=S.dim;i++){const s=iso(new Date(y,m,i));let c=0;HABITS.forEach(x=>{if(has(x.id,s))c++});const lv=c/HABITS.length;
+    h+='<div class="hc" style="'+(c?'background:rgba(61,207,142,'+(0.2+lv*0.8)+');color:#06210f;font-weight:700':'')+'">'+i+'</div>'}
+  $("heat").innerHTML=h;
+  let t="";for(let k=5;k>=0;k--){const x=new Date(y,m-k,1),q=monthStats(x.getFullYear(),x.getMonth());t+='<div class="tb"><b style="color:var(--tx)">'+q.index+'%</b><i style="height:'+Math.max(2,q.index)+'%"></i>'+MONTHS[x.getMonth()].slice(0,3)+'</div>'}
+  $("trend").innerHTML=t;
+}
+
+function renderSettings(){
+  $("targets").innerHTML=HABITS.map(h=>'<label class="set"><span>'+h.icon+' '+h.name+'</span><input type="number" min="0" max="14" data-t="'+h.id+'" value="'+tgt(h)+'"></label>').join("");
+}
+function renderAll(){renderWeek();renderMonth();if(!document.activeElement||document.activeElement.tagName!=="INPUT")renderSettings()}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button.d");
+  if(b&&!b.disabled){const id=b.dataset.h,s=b.dataset.d;store.logs[id]=store.logs[id]||{};if(store.logs[id][s])delete store.logs[id][s];else store.logs[id][s]=true;saveSoon();renderAll()}
+});
+document.addEventListener("change",e=>{
+  const t=e.target.dataset&&e.target.dataset.t;if(t){const v=Math.max(0,Math.min(14,parseInt(e.target.value||"0",10)));store.targets[t]=v;saveSoon();renderWeek();renderMonth()}
+});
+$("wPrev").onclick=()=>{weekAnchor=addDays(weekAnchor,-7);renderWeek()};
+$("wNext").onclick=()=>{weekAnchor=addDays(weekAnchor,7);renderWeek()};
+$("wNow").onclick=()=>{weekAnchor=weekStart(new Date());renderWeek()};
+$("mPrev").onclick=()=>{monthAnchor=new Date(monthAnchor.getFullYear(),monthAnchor.getMonth()-1,1);renderMonth()};
+$("mNext").onclick=()=>{monthAnchor=new Date(monthAnchor.getFullYear(),monthAnchor.getMonth()+1,1);renderMonth()};
+$("mNow").onclick=()=>{const n=new Date();monthAnchor=new Date(n.getFullYear(),n.getMonth(),1);renderMonth()};
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");["week","month","settings"].forEach(p=>$(p+"P").classList.toggle("hidden",p!==b.dataset.p));renderAll();renderSettings()});
+$("exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(store,null,2)],{type:"application/json"}));a.download="habit-tracker-backup.json";a.click()};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{store=norm(JSON.parse(await f.text()));saveSoon();renderAll();renderSettings()}catch(err){alert("Не удалось прочитать файл")}};
+
+function union(a,b){const r=norm(a);for(const id in b.logs){r.logs[id]=Object.assign({},r.logs[id]||{},b.logs[id])}r.targets=Object.assign({},b.targets,r.targets);return r}
+
+$("authBtn").onclick=async()=>{try{if(user)await signOut(auth);else await signInWithPopup(auth,provider)}catch(e){console.error(e);status("Ошибка входа: "+e.message,"err")}};
+onAuthStateChanged(auth,u=>{
+  if(unsub){unsub();unsub=null}user=u;
+  if(!u){$("authBtn").textContent="Войти через Google";$("userText").textContent="Войдите через Google для синхронизации между устройствами.";status("Локальный режим");return}
+  $("authBtn").textContent="Выйти";$("userText").textContent="Вход выполнен: "+(u.email||"Google");status("Загрузка…");
+  const ref=doc(db,"users",u.uid,"calendarProgress","tracker");let first=true;
+  unsub=onSnapshot(ref,snap=>{
+    if(first){first=false;if(snap.exists()&&snap.data().data)store=union(store,norm(snap.data().data));saveSoon();renderAll();renderSettings();return}
+    if(snap.exists()&&snap.data().data&&!snap.metadata.hasPendingWrites){store=norm(snap.data().data);saveLocal();status("Синхронизировано","ok");renderAll();renderSettings()}
+  },e=>status("Ошибка Firestore: "+e.message,"err"))
+});
+renderAll();renderSettings();
 </script>
 </body>
 </html>
