@@ -72,14 +72,16 @@ const KEY="habit_tracker_v1";
 const DAYS=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
 const MONTHS=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 const HABITS=[
- {id:"en",icon:"🇬🇧",name:"Английский",sub:"30 минут",target:7,color:"#4aa3f0"},
- {id:"speak",icon:"🗣️",name:"Разговорная практика (English)",sub:"рекомендуется вторник и суббота, но можно в любой день",target:2,color:"#7aa7ff"},
- {id:"pool",icon:"🏊",name:"Бассейн",sub:"2 занятия",target:2,color:"#35c2c2"},
- {id:"sx",icon:"🫀",name:"ССХ: подготовка к ГИА",sub:"один вопрос / модуль",target:1,color:"#e07a6a"},
- {id:"skills",icon:"🪡",name:"Практические навыки",sub:"тренинг",target:1,color:"#f0a35a"},
- {id:"echo",icon:"📈",name:"Курсы ЭхоКГ и ЭКГ",sub:"одно занятие",target:1,color:"#b58cf0"},
- {id:"diss",icon:"📚",name:"Диссертация",sub:"один большой блок",target:1,color:"#e8c15a"},
- {id:"usmle",icon:"🩺",name:"USMLE",sub:"один блок",target:1,color:"#78d36c"}
+ {id:"en",icon:"🇬🇧",name:"Английский",sub:"30 минут за занятие",dur:0.5,target:7,color:"#4aa3f0"},
+ {id:"speak",icon:"🗣️",name:"Разговорная практика (English)",sub:"1 час за занятие",dur:1,target:2,color:"#7aa7ff"},
+ {id:"pool",icon:"🏊",name:"Бассейн",sub:"1 час за занятие",dur:1,target:2,color:"#35c2c2"},
+ {id:"sx",icon:"🫀",name:"ССХ: подготовка к ГИА",sub:"3 часа · один вопрос / модуль",dur:3,target:1,color:"#e07a6a"},
+ {id:"skills",icon:"🪡",name:"Практические навыки",sub:"1 час за занятие",dur:1,target:2,color:"#f0a35a"},
+ {id:"echo",icon:"📈",name:"Курс ЭхоКГ",sub:"1 час за занятие",dur:1,target:1,color:"#b58cf0"},
+ {id:"ecg",icon:"💓",name:"Курс ЭКГ",sub:"1 час за занятие",dur:1,target:1,color:"#e06ab5"},
+ {id:"usmle",icon:"🩺",name:"USMLE",sub:"2 часа за занятие",dur:2,target:1,color:"#78d36c"},
+ {id:"diss",icon:"📚",name:"Диссертация",sub:"5 часов · один большой блок",dur:5,target:1,color:"#e8c15a"},
+ {id:"music",icon:"🎵",name:"Музыка",sub:"1 час за занятие",dur:1,target:1,color:"#ff9d6b"}
 ];
 
 const $=id=>document.getElementById(id);
@@ -88,6 +90,7 @@ const addDays=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate())
 const weekStart=d=>addDays(d,-((d.getDay()+6)%7));
 const sod=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
 const short=d=>d.getDate()+" "+MONTHS[d.getMonth()].slice(0,3).toLowerCase();
+const fmtH=x=>String(Math.round(x*10)/10).replace(".",",");
 
 function norm(s){s=s||{};return{logs:s.logs||{},targets:s.targets||{}}}
 let store;try{store=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){store=norm(null)}
@@ -110,9 +113,9 @@ function renderWeek(){
   const today=sod(new Date()),days=[0,1,2,3,4,5,6].map(i=>addDays(weekAnchor,i));
   $("wTitle").textContent=short(days[0])+" – "+short(days[6])+" "+days[6].getFullYear();
   const score=weekScore(weekAnchor);ring($("ring"),$("ringTxt"),score);
-  let full=0;HABITS.forEach(h=>{if(weekCount(h.id,weekAnchor)>=tgt(h))full++});
+  let full=0,dh=0,th=0;HABITS.forEach(h=>{const n=weekCount(h.id,weekAnchor);if(n>=tgt(h))full++;dh+=n*h.dur;th+=tgt(h)*h.dur});
   $("sumTitle").textContent="Выполнено норм: "+full+" из "+HABITS.length;
-  $("sumSub").textContent="Любая привычка засчитывается в любой день недели.";
+  $("sumSub").textContent="Часы: "+fmtH(dh)+" из "+fmtH(th)+" ч · любая привычка засчитывается в любой день недели.";
   let st=0,w=addDays(weekStart(today),-7);if(weekScore(weekStart(today))>=80)st=1;
   for(let i=0;i<104;i++){if(weekScore(w)>=80){st++;w=addDays(w,-7)}else break}
   $("streak").textContent="Серия недель с результатом ≥80%: "+st;
@@ -125,21 +128,21 @@ function renderWeek(){
 function monthStats(y,m){
   const now=sod(new Date()),dim=new Date(y,m+1,0).getDate(),cur=y*12+m,nc=now.getFullYear()*12+now.getMonth();
   const eff=cur>nc?0:cur===nc?now.getDate():dim,first=new Date(y,m,1),last=new Date(y,m,dim);
-  let sm=0,st=0;
+  let sm=0,st=0,hd=0,ht=0;
   const rows=HABITS.map(h=>{const T=tgt(h),done=countRange(h.id,first,last),target=T*eff/7;
     let a=weekStart(first);if(a<first)a=addDays(a,7);let wt=0,wo=0;
     for(let mon=a;mon.getMonth()===m&&mon<=now;mon=addDays(mon,7)){wt++;if(weekCount(h.id,mon)>=T)wo++}
-    sm+=Math.min(done,target);st+=target;
+    sm+=Math.min(done,target);st+=target;hd+=done*h.dur;ht+=target*h.dur;
     return{h:h,done:done,target:target,pct:eff&&target?Math.min(100,Math.round(done/target*100)):0,wt:wt,wo:wo}});
-  return{rows:rows,eff:eff,dim:dim,index:st?Math.round(sm/st*100):0};
+  return{rows:rows,eff:eff,dim:dim,hd:hd,ht:ht,index:st?Math.round(sm/st*100):0};
 }
 
 function renderMonth(){
   const y=monthAnchor.getFullYear(),m=monthAnchor.getMonth(),S=monthStats(y,m);
   $("mTitle").textContent=MONTHS[m]+" "+y;ring($("mRing"),$("mRingTxt"),S.index);
   const pm=new Date(y,m-1,1),P=monthStats(pm.getFullYear(),pm.getMonth()),d=S.index-P.index;
-  $("mSub").textContent=S.eff?("Прошлый месяц: "+P.index+"% · изменение "+(d>0?"+":"")+d+" п.п."):"Месяц ещё не начался.";
-  $("mRows").innerHTML=S.rows.map(r=>'<div class="mrow"><div class="meta"><span>'+r.h.icon+' '+r.h.name+'</span><b>'+r.pct+'%</b></div><div class="bar"><i style="width:'+r.pct+'%;background:'+r.h.color+'"></i></div><div class="sub">Факт '+r.done+' · цель к этой дате ≈ '+Math.round(r.target)+' · недель с выполненной нормой '+r.wo+'/'+r.wt+'</div></div>').join("");
+  $("mSub").textContent=S.eff?("Часы: "+fmtH(S.hd)+" из ≈"+fmtH(S.ht)+" ч · прошлый месяц: "+P.index+"% · изменение "+(d>0?"+":"")+d+" п.п."):"Месяц ещё не начался.";
+  $("mRows").innerHTML=S.rows.map(r=>'<div class="mrow"><div class="meta"><span>'+r.h.icon+' '+r.h.name+'</span><b>'+r.pct+'%</b></div><div class="bar"><i style="width:'+r.pct+'%;background:'+r.h.color+'"></i></div><div class="sub">Факт '+r.done+' · цель к этой дате ≈ '+Math.round(r.target)+' · часы '+fmtH(r.done*r.h.dur)+' из ≈'+fmtH(r.target*r.h.dur)+' · недель с выполненной нормой '+r.wo+'/'+r.wt+'</div></div>').join("");
   const first=new Date(y,m,1),pad=(first.getDay()+6)%7;let h=DAYS.map(x=>'<div class="hd">'+x+'</div>').join("");
   for(let k=0;k<pad;k++)h+='<div></div>';
   for(let i=1;i<=S.dim;i++){const s=iso(new Date(y,m,i));let c=0;HABITS.forEach(x=>{if(has(x.id,s))c++});const lv=c/HABITS.length;
