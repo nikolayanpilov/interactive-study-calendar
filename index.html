@@ -27,6 +27,12 @@ button.primary{background:#1d4a86;border-color:#3b78c2}button.on{background:#1d4
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .d{padding:6px 0;border-radius:10px;text-align:center;font-size:.72rem;line-height:1.15;color:var(--mu);background:#141c28}
 .d b{display:block;font-size:.95rem;color:var(--tx)}.d.today{outline:1px solid var(--acc)}.d.on{color:#06210f;background:var(--ok);border-color:var(--ok)}.d.on b{color:#06210f}.d:disabled{opacity:.35}
+details.lk{margin-top:9px;border-top:1px solid #243044;padding-top:8px;font-size:.9rem}
+details.lk summary{cursor:pointer;color:#8ec7ff;list-style:none;padding:2px 0}
+details.lk summary::-webkit-details-marker{display:none}
+details.lk a{display:block;padding:6px 0;color:#8ec7ff;text-decoration:none}
+label.topic{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #243044;cursor:pointer}
+label.topic input{margin-top:3px;width:18px;height:18px;accent-color:var(--ok);flex:none}
 .mrow{padding:9px 0;border-bottom:1px solid #243044}.mrow:last-child{border:0}.mrow .meta{display:flex;justify-content:space-between;gap:8px;font-size:.88rem}
 .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.hd{font-size:.68rem;color:var(--mu);text-align:center}.hc{aspect-ratio:1;border-radius:7px;display:grid;place-items:center;font-size:.72rem;background:#141c28;color:var(--mu)}
 .trend{display:flex;gap:8px;align-items:flex-end;height:130px}.tb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:.7rem;color:var(--mu)}.tb i{width:100%;border-radius:7px 7px 0 0;background:var(--acc);min-height:2px}
@@ -72,16 +78,19 @@ const KEY="habit_tracker_v1";
 const DAYS=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
 const MONTHS=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 const HABITS=[
- {id:"en",icon:"🇬🇧",name:"Английский",sub:"30 минут за занятие",dur:0.5,target:7,color:"#4aa3f0"},
- {id:"speak",icon:"🗣️",name:"Разговорная практика (English)",sub:"1 час за занятие",dur:1,target:2,color:"#7aa7ff"},
+ {id:"en",icon:"🇬🇧",name:"Английский",sub:"30 минут за занятие",dur:0.5,target:7,color:"#4aa3f0",links:[["Полиглот 16 · App Store","https://apps.apple.com/us/app/%D0%BF%D0%BE%D0%BB%D0%B8%D0%B3%D0%BB%D0%BE%D1%82-16-%D0%B0%D0%BD%D0%B3%D0%BB%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D0%B9-%D1%8F%D0%B7%D1%8B%D0%BA/id586157822?l=ru"]]},
+ {id:"speak",icon:"🗣️",name:"Разговорная практика (English)",sub:"1 час за занятие",dur:1,target:2,color:"#7aa7ff",links:[["italki · App Store","https://apps.apple.com/us/app/italki-%D0%B8%D0%B7%D1%83%D1%87%D0%B0%D0%B9-%D0%BB%D1%8E%D0%B1%D0%BE%D0%B9-%D1%8F%D0%B7%D1%8B%D0%BA/id1140000003?l=ru"]]},
  {id:"pool",icon:"🏊",name:"Бассейн",sub:"1 час за занятие",dur:1,target:2,color:"#35c2c2"},
- {id:"sx",icon:"🫀",name:"ССХ: подготовка к ГИА",sub:"3 часа · один вопрос / модуль",dur:3,target:1,color:"#e07a6a"},
+ {id:"sx",icon:"🫀",name:"ССХ: подготовка к ГИА",sub:"3 часа · один вопрос / модуль",dur:3,target:1,color:"#e07a6a",gia:true},
  {id:"skills",icon:"🪡",name:"Практические навыки",sub:"1 час за занятие",dur:1,target:2,color:"#f0a35a"},
- {id:"echo",icon:"📈",name:"Курс ЭхоКГ",sub:"1 час за занятие",dur:1,target:1,color:"#b58cf0"},
- {id:"ecg",icon:"💓",name:"Курс ЭКГ",sub:"1 час за занятие",dur:1,target:1,color:"#e06ab5"},
+ {id:"echo",icon:"📈",name:"Курс ЭхоКГ",sub:"1 час за занятие",dur:1,target:1,color:"#b58cf0",links:[["Эхокардиография. Базовый курс","https://edu.euat.ru/study/course/ehokardiografiya-bazovyy-kurs/"]]},
+ {id:"ecg",icon:"💓",name:"Курс ЭКГ",sub:"1 час за занятие",dur:1,target:1,color:"#e06ab5",links:[["ЭКГ: от основ к практике","https://edu.euat.ru/study/course/ekg-ot-osnov-k-praktike/"]]},
  {id:"usmle",icon:"🩺",name:"USMLE",sub:"2 часа за занятие",dur:2,target:1,color:"#78d36c"},
  {id:"diss",icon:"📚",name:"Диссертация",sub:"5 часов · один большой блок",dur:5,target:1,color:"#e8c15a"},
  {id:"music",icon:"🎵",name:"Музыка",sub:"1 час за занятие",dur:1,target:1,color:"#ff9d6b"}
+];
+const GIA=[
+ ["aaa","Аневризмы брюшной аорты","1"],["asc","Аневризмы восходящей аорты","2"],["arch","Аневризмы дуги аорты и защита мозга","3"],["tela","ТЭЛА","1, 7, 13, 18"],["chd_hypo","Гиповолемия БКК при ВПС","1"],["cli","ХАН нижних конечностей, Фонтен, Лериш","2, 14"],["mv","Митральные пороки по Петровскому","2, 18"],["shunt","Шунтирование при ВПС","3"],["hf","СН при приобретённых пороках","3, 8"],["cad","Коронарная недостаточность, реваскуляризация","4–6, 8–9, 11–12, 16–17, 19"],["mes","Абдоминальная ишемия / брюшная ангина","4, 6, 8, 10, 12, 14, 15"],["carotid","Сосудисто-мозговая недостаточность","4, 6, 10, 12, 16, 18, 19"],["tak","Болезнь Такаясу","5, 11"],["htn","Симптоматическая АГ","5, 11"],["mcs","КМП, терминальная СН, MCS","7"],["pseudo","Ложные аневризмы","7, 15, 19"],["acute","Острая артериальная непроходимость","9, 13, 20"],["fallot","ВПС, группа Фалло","9, 14"],["hyper","Гиперволемия МКК при ВПС","10, 16"],["ph","Лёгочная гипертензия при ВПС","15, 20"],["cvi","ХВН нижних конечностей","17"],["endo","Рентгенэндоваскулярные методы","20"],["icu","ОРИТ ССХ: LCOS, шок, кровотечение, ИВЛ","смежная тема"]
 ];
 
 const $=id=>document.getElementById(id);
@@ -92,9 +101,10 @@ const sod=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
 const short=d=>d.getDate()+" "+MONTHS[d.getMonth()].slice(0,3).toLowerCase();
 const fmtH=x=>String(Math.round(x*10)/10).replace(".",",");
 
-function norm(s){s=s||{};return{logs:s.logs||{},targets:s.targets||{}}}
+function norm(s){s=s||{};return{logs:s.logs||{},targets:s.targets||{},gia:Array.isArray(s.gia)?s.gia:[]}}
 let store;try{store=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){store=norm(null)}
 let user=null,unsub=null,timer=null,weekAnchor=weekStart(new Date()),monthAnchor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+const opened=new Set();
 
 const tgt=h=>Number(store.targets[h.id]!==undefined?store.targets[h.id]:h.target);
 const has=(id,s)=>!!(store.logs[id]&&store.logs[id][s]);
@@ -109,6 +119,19 @@ function ring(el,txtEl,pct){const c=pct>=80?"#3dcf8e":pct>=50?"#e8c15a":"#e07a6a
 
 function weekScore(ws){let s=0,t=0;HABITS.forEach(h=>{const T=tgt(h);t+=T;s+=Math.min(weekCount(h.id,ws),T)});return t?Math.round(s/t*100):0}
 
+function extraBlock(h){
+  if(h.gia){
+    const done=store.gia,n=done.filter(x=>GIA.some(t=>t[0]===x)).length,open=opened.has("gia")?" open":"";
+    return '<details class="lk" data-k="gia"'+open+'><summary>📋 Темы ГИА: '+n+' из '+GIA.length+'</summary><div class="bar"><i style="width:'+Math.round(n/GIA.length*100)+'%;background:#e07a6a"></i></div>'+
+      GIA.map(t=>'<label class="topic"><input type="checkbox" data-g="'+t[0]+'" '+(done.includes(t[0])?"checked":"")+'><span>'+t[1]+'<span class="sub"> · билеты: '+t[2]+'</span></span></label>').join("")+'</details>';
+  }
+  if(h.links){
+    const open=opened.has(h.id)?" open":"";
+    return '<details class="lk" data-k="'+h.id+'"'+open+'><summary>🔗 Ссылки</summary>'+h.links.map(l=>'<a href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+' ↗</a>').join("")+'</details>';
+  }
+  return "";
+}
+
 function renderWeek(){
   const today=sod(new Date()),days=[0,1,2,3,4,5,6].map(i=>addDays(weekAnchor,i));
   $("wTitle").textContent=short(days[0])+" – "+short(days[6])+" "+days[6].getFullYear();
@@ -122,7 +145,7 @@ function renderWeek(){
   $("habits").innerHTML=HABITS.map(h=>{const T=tgt(h),n=weekCount(h.id,weekAnchor),p=T?Math.min(100,Math.round(n/T*100)):0;
     return '<div class="card"><div class="habit-head"><div><span class="habit-name">'+h.icon+' '+h.name+'</span><div class="sub">'+h.sub+'</div></div><div class="cnt '+(n>=T?"done":"")+'">'+n+'/'+T+(n>=T?" ✓":"")+'</div></div>'+
     '<div class="bar"><i style="width:'+p+'%;background:'+h.color+'"></i></div>'+
-    '<div class="days">'+days.map((d,i)=>{const s=iso(d),f=d>today;return '<button class="d '+(has(h.id,s)?"on":"")+' '+(s===iso(today)?"today":"")+'" '+(f?"disabled":"")+' data-h="'+h.id+'" data-d="'+s+'">'+DAYS[i]+'<b>'+d.getDate()+'</b></button>'}).join("")+'</div></div>'}).join("");
+    '<div class="days">'+days.map((d,i)=>{const s=iso(d),f=d>today;return '<button class="d '+(has(h.id,s)?"on":"")+' '+(s===iso(today)?"today":"")+'" '+(f?"disabled":"")+' data-h="'+h.id+'" data-d="'+s+'">'+DAYS[i]+'<b>'+d.getDate()+'</b></button>'}).join("")+'</div>'+extraBlock(h)+'</div>'}).join("");
 }
 
 function monthStats(y,m){
@@ -157,12 +180,15 @@ function renderSettings(){
 }
 function renderAll(){renderWeek();renderMonth();if(!document.activeElement||document.activeElement.tagName!=="INPUT")renderSettings()}
 
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.tagName==="DETAILS"&&d.dataset.k){if(d.open)opened.add(d.dataset.k);else opened.delete(d.dataset.k)}},true);
 document.addEventListener("click",e=>{
   const b=e.target.closest("button.d");
   if(b&&!b.disabled){const id=b.dataset.h,s=b.dataset.d;store.logs[id]=store.logs[id]||{};if(store.logs[id][s])delete store.logs[id][s];else store.logs[id][s]=true;saveSoon();renderAll()}
 });
 document.addEventListener("change",e=>{
-  const t=e.target.dataset&&e.target.dataset.t;if(t){const v=Math.max(0,Math.min(14,parseInt(e.target.value||"0",10)));store.targets[t]=v;saveSoon();renderWeek();renderMonth()}
+  const ds=e.target.dataset||{};
+  if(ds.g){const i=store.gia.indexOf(ds.g);if(e.target.checked&&i<0)store.gia.push(ds.g);if(!e.target.checked&&i>=0)store.gia.splice(i,1);saveSoon();renderWeek();return}
+  if(ds.t){const v=Math.max(0,Math.min(14,parseInt(e.target.value||"0",10)));store.targets[ds.t]=v;saveSoon();renderWeek();renderMonth()}
 });
 $("wPrev").onclick=()=>{weekAnchor=addDays(weekAnchor,-7);renderWeek()};
 $("wNext").onclick=()=>{weekAnchor=addDays(weekAnchor,7);renderWeek()};
@@ -175,7 +201,7 @@ $("exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.creat
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{store=norm(JSON.parse(await f.text()));saveSoon();renderAll();renderSettings()}catch(err){alert("Не удалось прочитать файл")}};
 
-function union(a,b){const r=norm(a);for(const id in b.logs){r.logs[id]=Object.assign({},r.logs[id]||{},b.logs[id])}r.targets=Object.assign({},b.targets,r.targets);return r}
+function union(a,b){const r=norm(a);for(const id in b.logs){r.logs[id]=Object.assign({},r.logs[id]||{},b.logs[id])}r.targets=Object.assign({},b.targets,r.targets);r.gia=Array.from(new Set(r.gia.concat(b.gia||[])));return r}
 
 $("authBtn").onclick=async()=>{try{if(user)await signOut(auth);else await signInWithPopup(auth,provider)}catch(e){console.error(e);status("Ошибка входа: "+e.message,"err")}};
 onAuthStateChanged(auth,u=>{
