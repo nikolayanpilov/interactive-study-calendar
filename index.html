@@ -12,7 +12,7 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,
 .wrap{max-width:900px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 12px calc(40px + env(safe-area-inset-bottom))}
 h1{font-size:1.2rem;margin:0 0 8px}h2{font-size:1rem;margin:0 0 8px}.sub{color:var(--mu);font-size:.83rem}
 button{font:inherit;color:var(--tx);background:var(--btn);border:1px solid var(--line);border-radius:10px;padding:8px 11px;cursor:pointer;touch-action:manipulation}
-button.primary{background:#1d4a86;border-color:#3b78c2}button.on{background:#1d4a86;border-color:#3b78c2}
+button.primary{background:#1d4a86;border-color:#3b78c2}button.on{background:#1d4a86;border-color:#3b78c2}button.mini{padding:4px 9px}
 .auth{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#142032;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:10px;font-size:.82rem}
 .status{color:var(--mu)}.status.ok{color:var(--ok)}.status.err{color:#ff9898}
 .tabs,.nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.nav strong{flex:1;text-align:center;min-width:140px}
@@ -28,15 +28,23 @@ button.primary{background:#1d4a86;border-color:#3b78c2}button.on{background:#1d4
 .d{padding:6px 0;border-radius:10px;text-align:center;font-size:.72rem;line-height:1.15;color:var(--mu);background:#141c28}
 .d b{display:block;font-size:.95rem;color:var(--tx)}.d.today{outline:1px solid var(--acc)}.d.on{color:#06210f;background:var(--ok);border-color:var(--ok)}.d.on b{color:#06210f}.d:disabled{opacity:.35}
 details.lk{margin-top:9px;border-top:1px solid #243044;padding-top:8px;font-size:.9rem}
-details.lk summary{cursor:pointer;color:#8ec7ff;list-style:none;padding:2px 0}
+details.lk>summary{cursor:pointer;color:#8ec7ff;list-style:none;padding:2px 0}
 details.lk summary::-webkit-details-marker{display:none}
 details.lk a{display:block;padding:6px 0;color:#8ec7ff;text-decoration:none}
+details.tk{margin-top:6px;border:1px solid #243044;border-radius:10px;padding:6px 8px;background:#141c28}
+details.tk>summary{cursor:pointer;list-style:none;color:var(--tx)}
 label.topic{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #243044;cursor:pointer}
 label.topic input{margin-top:3px;width:18px;height:18px;accent-color:var(--ok);flex:none}
+textarea.note,input.sub-t,.hform input:not([type=checkbox]){width:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:#101826;color:var(--tx)}
+textarea.note{resize:vertical;margin-top:6px}
+.sub-row{display:flex;gap:6px;align-items:center;padding:5px 0}.sub-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--ok);flex:none}
+.hitem{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#141c28}.hitem.off{opacity:.55}.hitem.drag{outline:2px solid var(--acc)}
+.hrow{display:flex;align-items:center;gap:8px;padding:8px}.hmain{flex:1;min-width:0}.hbtn{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.grip{cursor:grab;font-size:1.3rem;padding:4px 8px;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mu)}
+.hform{padding:8px;border-top:1px solid #243044;display:grid;gap:8px}.hform label{display:grid;gap:3px;font-size:.82rem;color:var(--mu)}.hform label.chk{display:flex;gap:8px;align-items:center}.fr{display:flex;gap:8px}.fr label{flex:1}
 .mrow{padding:9px 0;border-bottom:1px solid #243044}.mrow:last-child{border:0}.mrow .meta{display:flex;justify-content:space-between;gap:8px;font-size:.88rem}
 .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.hd{font-size:.68rem;color:var(--mu);text-align:center}.hc{aspect-ratio:1;border-radius:7px;display:grid;place-items:center;font-size:.72rem;background:#141c28;color:var(--mu)}
 .trend{display:flex;gap:8px;align-items:flex-end;height:130px}.tb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:.7rem;color:var(--mu)}.tb i{width:100%;border-radius:7px 7px 0 0;background:var(--acc);min-height:2px}
-label.set{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #243044}label.set input{width:64px;font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:#101826;color:var(--tx);text-align:center}
 @media(max-width:560px){.auth{flex-direction:column;align-items:stretch}.nav strong{order:-1;flex-basis:100%}}
 </style>
 </head>
@@ -58,10 +66,11 @@ label.set{display:flex;justify-content:space-between;align-items:center;gap:8px;
     <div class="card"><h2>По привычкам</h2><div id="mRows"></div></div>
     <div class="card"><h2>Активность по дням</h2><div class="heat" id="heat"></div><div class="sub" style="margin-top:6px">Чем ярче день, тем больше привычек выполнено.</div></div>
     <div class="card"><h2>Динамика: 6 месяцев</h2><div class="trend" id="trend"></div></div>
+    <div class="card"><h2>Заметки месяца</h2><div id="mNotes"></div></div>
   </section>
 
   <section id="settingsP" class="hidden">
-    <div class="card"><h2>Недельные нормы</h2><div id="targets"></div><p class="sub">Изменение нормы пересчитывает прогресс и за прошлые периоды.</p></div>
+    <div class="card"><h2>Привычки</h2><p class="sub">Тяните ☰ или нажимайте ▲ ▼, чтобы менять приоритет: порядок здесь совпадает с порядком на экране «Неделя». Кнопка ✎ меняет название, время и норму.</p><div id="hmgr"></div></div>
     <div class="card"><h2>Данные</h2><div class="nav"><button id="exportBtn">Скачать копию</button><button id="importBtn">Загрузить копию</button><input type="file" id="importFile" accept="application/json" class="hidden"></div></div>
   </section>
 </div>
@@ -77,121 +86,225 @@ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),p
 const KEY="habit_tracker_v1";
 const DAYS=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
 const MONTHS=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
-const HABITS=[
- {id:"en",icon:"🇬🇧",name:"Английский",sub:"30 минут за занятие",dur:0.5,target:7,color:"#4aa3f0",links:[["Полиглот 16 · App Store","https://apps.apple.com/app/id586157822"]]},
- {id:"speak",icon:"🗣️",name:"Разговорная практика (English)",sub:"1 час за занятие",dur:1,target:2,color:"#7aa7ff",links:[["italki · App Store","https://apps.apple.com/app/id1140000003"]]},
- {id:"pool",icon:"🏊",name:"Бассейн",sub:"1 час за занятие",dur:1,target:2,color:"#35c2c2"},
- {id:"sx",icon:"🫀",name:"ССХ: подготовка к ГИА",sub:"3 часа · один вопрос / модуль",dur:3,target:1,color:"#e07a6a",gia:true},
- {id:"skills",icon:"🪡",name:"Практические навыки",sub:"1 час за занятие",dur:1,target:2,color:"#f0a35a"},
- {id:"echo",icon:"📈",name:"Курс ЭхоКГ",sub:"1 час за занятие",dur:1,target:1,color:"#b58cf0",links:[["Эхокардиография. Базовый курс","https://edu.euat.ru/study/course/ehokardiografiya-bazovyy-kurs/"]]},
- {id:"ecg",icon:"💓",name:"Курс ЭКГ",sub:"1 час за занятие",dur:1,target:1,color:"#e06ab5",links:[["ЭКГ: от основ к практике","https://edu.euat.ru/study/course/ekg-ot-osnov-k-praktike/"]]},
- {id:"usmle",icon:"🩺",name:"USMLE",sub:"2 часа за занятие",dur:2,target:1,color:"#78d36c"},
- {id:"diss",icon:"📚",name:"Диссертация",sub:"5 часов · один большой блок",dur:5,target:1,color:"#e8c15a"},
- {id:"music",icon:"🎵",name:"Музыка",sub:"1 час за занятие",dur:1,target:1,color:"#ff9d6b"},
- {id:"post",icon:"✍️",name:"Публикация поста для блога",sub:"2 публикации в неделю",dur:0,target:2,color:"#5ac8fa",links:[["Telegram-канал · DrKazban","https://t.me/DrKazban"]]},
- {id:"video",icon:"🎬",name:"Съёмка видео для блога",sub:"1 видео в неделю",dur:0,target:1,color:"#ff6b81"}
+const PAL=["#4aa3f0","#e07a6a","#78d36c","#e8c15a","#b58cf0","#35c2c2","#ff9d6b","#e06ab5"];
+const DEF=[
+ {id:"en",icon:"🇬🇧",name:"Английский",min:30,target:7,color:"#4aa3f0",links:[["Полиглот 16 · App Store","https://apps.apple.com/app/id586157822"]]},
+ {id:"speak",icon:"🗣️",name:"Разговорная практика (English)",min:60,target:2,color:"#7aa7ff",links:[["italki · App Store","https://apps.apple.com/app/id1140000003"]]},
+ {id:"pool",icon:"🏊",name:"Бассейн",min:60,target:2,color:"#35c2c2"},
+ {id:"sx",icon:"🫀",name:"ССХ: подготовка к ГИА",sub:"один вопрос / модуль",min:180,target:1,color:"#e07a6a",gia:true},
+ {id:"skills",icon:"🪡",name:"Практические навыки",min:60,target:2,color:"#f0a35a"},
+ {id:"echo",icon:"📈",name:"Курс ЭхоКГ",min:60,target:1,color:"#b58cf0",links:[["Эхокардиография. Базовый курс","https://edu.euat.ru/study/course/ehokardiografiya-bazovyy-kurs/"]]},
+ {id:"ecg",icon:"💓",name:"Курс ЭКГ",min:60,target:1,color:"#e06ab5",links:[["ЭКГ: от основ к практике","https://edu.euat.ru/study/course/ekg-ot-osnov-k-praktike/"]]},
+ {id:"usmle",icon:"🩺",name:"USMLE",min:120,target:1,color:"#78d36c"},
+ {id:"diss",icon:"📚",name:"Диссертация",sub:"один большой блок",min:300,target:1,color:"#e8c15a",subs:true},
+ {id:"music",icon:"🎵",name:"Музыка",min:60,target:1,color:"#ff9d6b"},
+ {id:"post",icon:"✍️",name:"Публикация поста для блога",min:0,target:2,color:"#5ac8fa",links:[["Telegram-канал · DrKazban","https://t.me/DrKazban"]]},
+ {id:"video",icon:"🎬",name:"Съёмка видео для блога",min:0,target:1,color:"#ff6b81"}
 ];
+const SEED=[["s1","Клиническая база данных"],["s2","Обзор литературы"],["s3","Статистический анализ"],["s4","Главы диссертации"],["s5","Публикации"]];
 const GIA=[
  ["aaa","Аневризмы брюшной аорты","1"],["asc","Аневризмы восходящей аорты","2"],["arch","Аневризмы дуги аорты и защита мозга","3"],["tela","ТЭЛА","1, 7, 13, 18"],["chd_hypo","Гиповолемия БКК при ВПС","1"],["cli","ХАН нижних конечностей, Фонтен, Лериш","2, 14"],["mv","Митральные пороки по Петровскому","2, 18"],["shunt","Шунтирование при ВПС","3"],["hf","СН при приобретённых пороках","3, 8"],["cad","Коронарная недостаточность, реваскуляризация","4–6, 8–9, 11–12, 16–17, 19"],["mes","Абдоминальная ишемия / брюшная ангина","4, 6, 8, 10, 12, 14, 15"],["carotid","Сосудисто-мозговая недостаточность","4, 6, 10, 12, 16, 18, 19"],["tak","Болезнь Такаясу","5, 11"],["htn","Симптоматическая АГ","5, 11"],["mcs","КМП, терминальная СН, MCS","7"],["cpb","Искусственное кровообращение и механическая поддержка сердца","дополнительная тема"],["pseudo","Ложные аневризмы","7, 15, 19"],["acute","Острая артериальная непроходимость","9, 13, 20"],["fallot","ВПС, группа Фалло","9, 14"],["hyper","Гиперволемия МКК при ВПС","10, 16"],["ph","Лёгочная гипертензия при ВПС","15, 20"],["cvi","ХВН нижних конечностей","17"],["endo","Рентгенэндоваскулярные методы","20"],["icu","ОРИТ ССХ: LCOS, шок, кровотечение, ИВЛ","смежная тема"]
 ];
+const TICKETS=[
+ ["Аневризмы брюшной аорты. Клиническая картина. Осложнения. Диагностика. Хирургическое лечение.","Тромбоэмболия легочной артерии. Классификация ТЭЛА. Клиническая картина. Диагностика. Профилактика и комплексное лечение.","Синдром гиповолемии большого круга кровообращения при врожденных пороках сердца. Диагностика. Показания к хирургическому лечению. Современные методы хирургического лечения."],
+ ["Аневризмы восходящего отдела аорты. Клиническая картина. Диагностика. Хирургическое лечение.","Хроническая ишемия нижних конечностей. Классификация по Фонтену. Синдром Лериша и болезнь Такаясу. Клиническая картина. Диагностика. Хирургическое лечение.","Синдром гиповолемии малого круга кровообращения при приобретенных пороках сердца. Классификация митральных пороков сердца по Б.В. Петровскому. Диагностика. Хирургическое лечение."],
+ ["Аневризмы дуги аорты. Клиническая картина. Диагностика. Хирургическое лечение. Способы защиты головного мозга от ишемии.","Синдром шунтирования крови при врожденных пороках сердца. Клиническая картина. Диагностика. Хирургическое лечение.","Синдром гиповолемии большого круга кровообращения сердечной недостаточности при приобретенных пороках сердца. Диагностика. Показания к хирургическому лечению."],
+ ["Синдром коронарной недостаточности. Дифференциальная диагностика. Показания и противопоказания к хирургическому лечению. Современные методы реваскуляризации миокарда.","Синдром хронической ишемии органов пищеварения. Диагностика и дифференциальная диагностика. Хирургическое лечение.","Синдром сосудисто-мозговой недостаточности. Диагностика. Современные методы хирургического лечения. Методы защиты головного мозга от ишемии."],
+ ["Синдром Такаясу. Клиническая картина, диагностика и дифференциальная диагностика, хирургическое лечение.","Синдром коронарной недостаточности. Дифференциальная диагностика. Показания и противопоказания к хирургическому лечению. Современные методы реваскуляризации миокарда.","Синдром симптоматической артериальной гипертензии. Клиническая картина. Диагностика. Тактика хирургического лечения."],
+ ["Синдром сосудисто-мозговой недостаточности. Диагностика. Тактика лечения. Показания к хирургическому лечению. Современные методы хирургического лечения.","Синдром хронической абдоминальной ишемии. Диагностика и дифференциальная диагностика. Показания к хирургическому лечению. Современные методы хирургического лечения.","Синдром коронарной недостаточности. Дифференциальная диагностика. Показания и противопоказания к хирургическому лечению. Современные методы хирургического лечения. Преимущества и недостатки различных методов реваскуляризации миокарда."],
+ ["Тромбоэмболия легочной артерии. Классификация ТЭЛА. Клиническая картина. Диагностика. Профилактика и комплексное лечение.","Синдром сердечной недостаточности при застойных кардиомиопатиях. Диагностика. Современные методы хирургического лечения больных с терминальной стадией сердечной недостаточности.","Ложные аневризмы аорты и магистральных артерий. Клиническая картина. Диагностика. Современные методы хирургического лечения."],
+ ["Синдром сердечной недостаточности при приобретенных пороках сердца. Классификация митральных пороков сердца по Б.В. Петровскому и недостаточности кровообращения по А.Н. Бакулеву и Е.А. Дамир. Диагностика. Хирургическое лечение.","Синдром брюшной ангины. Клиническая картина. Диагностика и дифференциальная диагностика. Современные методы хирургического лечения.","Синдром коронарной недостаточности. Клиническая картина. Диагностика. Хирургическое лечение."],
+ ["Синдром сердечной недостаточности при врожденных пороках сердца. Современная классификация. Клиническая картина. Диагностика. Хирургическое лечение.","Острая артериальная непроходимость. Классификация острой ишемии н/к. Клиническая картина. Диагностика. Тактика лечения в зависимости от стадии острой артериальной недостаточности.","Синдром коронарной недостаточности. Показания и противопоказания к хирургическому лечению. Современные методы хирургического лечения."],
+ ["Синдром сосудисто-мозговой недостаточности. Диагностика. Современные методы хирургического лечения. Методы защиты головного мозга от ишемии.","Синдром хронической ишемии органов пищеварения. Диагностика и дифференциальная диагностика. Хирургическое лечение.","Синдром гиперволемии малого круга кровообращения при врожденных пороках сердца. Диагностика. Хирургическое лечение."],
+ ["Синдром симптоматической артериальной гипертензии. Клиническая картина. Диагностика. Тактика хирургического лечения.","Синдром коронарной недостаточности. Показания и противопоказания к хирургическому лечению. Современные методы хирургического лечения.","Синдром Такаясу. Клиническая картина, диагностика и дифференциальная диагностика, хирургическое лечение."],
+ ["Синдром коронарной недостаточности. Клиническая картина. Диагностика. Хирургическое лечение.","Синдром сосудисто-мозговой недостаточности. Диагностика. Тактика лечения. Показания к хирургическому лечению. Современные методы хирургического лечения.","Синдром хронической абдоминальной ишемии. Диагностика и дифференциальная диагностика. Показания к хирургическому лечению. Современные методы хирургического лечения."],
+ ["Тромбоэмболия легочной артерии. Клиническая картина. Диагностика. Хирургическое лечение.","Синдром гиперволемии малого круга кровообращения при приобретенных пороках сердца. Классификация митральных пороков сердца по акад. Б.В. Петровскому и недостаточности кровообращения по акад. А.Н. Бакулеву и проф. Е.А. Дамир. Диагностика. Хирургическое лечение.","Острая артериальная непроходимость. Классификация острой ишемии н/к. Клиническая картина. Диагностика. Тактика лечения в зависимости от стадии острой артериальной недостаточности."],
+ ["Современная классификация врожденных пороков сердца. Синдром сердечной недостаточности при врожденных пороках сердца группы Фалло. Клиническая картина. Диагностика. Хирургическое лечение.","Синдром хронической ишемии нижних конечностей. Классификация хронической ишемии нижних конечностей по Фонтену. Клиническая картина. Современные методы диагностики. Хирургическое лечение.","Синдром хронической ишемии органов пищеварения. Диагностика и дифференциальная диагностика. Хирургическое лечение."],
+ ["Ложные аневризмы аорты и магистральных артерий. Клиническая картина. Диагностика. Современные методы хирургического лечения.","Синдром брюшной ангины. Клиническая картина. Диагностика и дифференциальная диагностика. Современные методы хирургического лечения.","Синдром легочной гипертензии при врожденных пороках сердца. Классификация. Клиническая картина. Диагностика. Хирургическое лечение."],
+ ["Синдром коронарной недостаточности. Клиническая картина. Диагностика. Хирургическое лечение.","Синдром сосудисто-мозговой недостаточности. Диагностика. Современные методы хирургического лечения. Методы защиты головного мозга от ишемии.","Синдром гиперволемии малого круга кровообращения при врожденных пороках сердца. Диагностика. Хирургическое лечение."],
+ ["Синдром хронической венозной недостаточности нижних конечностей. Классификация. Клиническая картина. Диагностика. Методы хирургического лечения.","Синдром коронарной недостаточности. Показания и противопоказания к хирургическому лечению. Современные методы хирургического лечения.","Синдром гиперволемии малого круга кровообращения при приобретенных пороках сердца. Классификация митральных пороков сердца по акад. Б.В. Петровскому и недостаточности кровообращения по акад. А.Н. Бакулеву и проф. Е.А. Дамир. Диагностика. Хирургическое лечение."],
+ ["Тромбоэмболия легочной артерии. Классификация ТЭЛА. Клиническая картина. Дифференциальная диагностика.","Синдром сосудисто-мозговой недостаточности. Диагностика. Тактика лечения. Показания к хирургическому лечению. Современные методы хирургического лечения.","Синдром гиповолемии малого круга кровообращения при приобретенных пороках сердца. Классификация митральных пороков сердца по Б.В. Петровскому. Диагностика. Хирургическое лечение."],
+ ["Ложные аневризмы аорты и магистральных артерий. Клиническая картина. Диагностика. Современные методы хирургического лечения.","Синдром сосудисто-мозговой недостаточности. Диагностика. Тактика лечения. Показания к хирургическому лечению. Современные методы хирургического лечения.","Синдром коронарной недостаточности. Показания и противопоказания к хирургическому лечению. Современные методы хирургического лечения."],
+ ["Рентгенэндоваскулярные методы хирургического лечения заболеваний сердечно-сосудистой системы.","Острая артериальная непроходимость. Классификация острой ишемии н/к. Клиническая картина. Диагностика. Тактика лечения в зависимости от стадии острой артериальной недостаточности.","Синдром легочной гипертензии при врожденных пороках сердца. Классификация. Клиническая картина. Диагностика. Хирургическое лечение."]
+];
 
 const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const addDays=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
 const weekStart=d=>addDays(d,-((d.getDay()+6)%7));
 const sod=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
 const short=d=>d.getDate()+" "+MONTHS[d.getMonth()].slice(0,3).toLowerCase();
 const fmtH=x=>String(Math.round(x*10)/10).replace(".",",");
+const durText=m=>{const h=Math.floor(m/60),r=m%60;return (h?h+" ч":"")+(h&&r?" ":"")+(r?r+" мин":"")};
+const hrs=h=>(Number(h.min)||0)/60;
 
-function norm(s){s=s||{};return{logs:s.logs||{},targets:s.targets||{},gia:Array.isArray(s.gia)?s.gia:[]}}
+function norm(s){s=s||{};return{logs:s.logs||{},targets:s.targets||{},gia:Array.isArray(s.gia)?s.gia:[],tickets:Array.isArray(s.tickets)?s.tickets:[],notes:s.notes||{},subs:s.subs||{},habits:Array.isArray(s.habits)?s.habits:null}}
 let store;try{store=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){store=norm(null)}
-let user=null,unsub=null,timer=null,weekAnchor=weekStart(new Date()),monthAnchor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let user=null,unsub=null,timer=null,editing=null,drag=null,weekAnchor=weekStart(new Date()),monthAnchor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 const opened=new Set();
 
-const tgt=h=>Number(store.targets[h.id]!==undefined?store.targets[h.id]:h.target);
+function allH(){if(store.habits)return store.habits;return DEF.map(h=>Object.assign({},h,{target:store.targets[h.id]!==undefined?Number(store.targets[h.id]):h.target}))}
+const active=()=>allH().filter(h=>!h.off);
+const cl=()=>allH().map(x=>Object.assign({},x));
+const tgt=h=>Number(h.target)||0;
 const has=(id,s)=>!!(store.logs[id]&&store.logs[id][s]);
 function countRange(id,from,to){let c=0;const l=store.logs[id]||{};for(const k in l){if(!l[k])continue;const p=k.split("-").map(Number);const t=new Date(p[0],p[1]-1,p[2]);if(t>=from&&t<=to)c++}return c}
 const weekCount=(id,ws)=>countRange(id,ws,addDays(ws,6));
+function subsFor(id){if(!store.subs[id])store.subs[id]=(id==="diss"?SEED:[]).map(x=>({i:x[0],t:x[1],d:false}));return store.subs[id]}
 
 function status(t,k){const e=$("syncStatus");e.textContent=t;e.className="status "+(k||"")}
 function saveLocal(){localStorage.setItem(KEY,JSON.stringify(store))}
 function saveSoon(){saveLocal();if(!user)return;clearTimeout(timer);status("Синхронизация…");timer=setTimeout(async()=>{try{await setDoc(doc(db,"users",user.uid,"calendarProgress","tracker"),{data:store,updatedAt:serverTimestamp()});status("Синхронизировано","ok")}catch(e){console.error(e);status("Ошибка синхронизации: "+e.message,"err")}},500)}
+function commit(l){store.habits=l;saveSoon();renderAll();renderSettings()}
 
 function ring(el,txtEl,pct){const c=pct>=80?"#3dcf8e":pct>=50?"#e8c15a":"#e07a6a";el.style.background="conic-gradient("+c+" "+(pct*3.6)+"deg,#243044 0deg)";txtEl.textContent=pct+"%"}
+function weekScore(ws){let s=0,t=0;active().forEach(h=>{const T=tgt(h);t+=T;s+=Math.min(weekCount(h.id,ws),T)});return t?Math.round(s/t*100):0}
 
-function weekScore(ws){let s=0,t=0;HABITS.forEach(h=>{const T=tgt(h);t+=T;s+=Math.min(weekCount(h.id,ws),T)});return t?Math.round(s/t*100):0}
-
-function extraBlock(h){
-  if(h.gia){
-    const done=store.gia,n=done.filter(x=>GIA.some(t=>t[0]===x)).length,open=opened.has("gia")?" open":"";
-    return '<details class="lk" data-k="gia"'+open+'><summary>📋 Темы ГИА: '+n+' из '+GIA.length+'</summary><div class="bar"><i style="width:'+Math.round(n/GIA.length*100)+'%;background:#e07a6a"></i></div>'+
-      GIA.map(t=>'<label class="topic"><input type="checkbox" data-g="'+t[0]+'" '+(done.includes(t[0])?"checked":"")+'><span>'+t[1]+'<span class="sub"> · билеты: '+t[2]+'</span></span></label>').join("")+'</details>';
-  }
-  if(h.links){
-    const open=opened.has(h.id)?" open":"";
-    return '<details class="lk" data-k="'+h.id+'"'+open+'><summary>🔗 Ссылки</summary>'+h.links.map(l=>'<a href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+' ↗</a>').join("")+'</details>';
-  }
-  return "";
+function giaBlock(){
+  const done=store.gia,n=done.filter(x=>GIA.some(t=>t[0]===x)).length,open=opened.has("gia")?" open":"";
+  return '<details class="lk" data-k="gia"'+open+'><summary>📋 Темы ГИА: '+n+' из '+GIA.length+'</summary><div class="bar"><i style="width:'+Math.round(n/GIA.length*100)+'%;background:#e07a6a"></i></div>'+
+    GIA.map(t=>'<label class="topic"><input type="checkbox" data-g="'+t[0]+'" '+(done.includes(t[0])?"checked":"")+'><span>'+esc(t[1])+'<span class="sub"> · билеты: '+esc(t[2])+'</span></span></label>').join("")+'</details>';
 }
+function ticketsBlock(){
+  const q=store.tickets,total=TICKETS.length*3,n=q.filter(x=>{const p=x.split("-").map(Number);return p[0]>=1&&p[0]<=TICKETS.length&&p[1]>=1&&p[1]<=3}).length,open=opened.has("tk")?" open":"";
+  return '<details class="lk" data-k="tk"'+open+'><summary>🎫 Билеты ГИА: '+n+' из '+total+' вопросов</summary><div class="bar"><i style="width:'+Math.round(n/total*100)+'%;background:#e07a6a"></i></div>'+
+    TICKETS.map((t,i)=>{const c=[0,1,2].filter(j=>q.includes((i+1)+"-"+(j+1))).length;
+      return '<details class="tk" data-k="tk'+i+'"'+(opened.has("tk"+i)?" open":"")+'><summary>Билет '+(i+1)+' · '+c+'/3'+(c===3?' ✓':'')+'</summary>'+
+        t.map((x,j)=>'<label class="topic"><input type="checkbox" data-q="'+(i+1)+'-'+(j+1)+'" '+(q.includes((i+1)+"-"+(j+1))?"checked":"")+'><span><b>В'+(j+1)+'.</b> '+esc(x)+'</span></label>').join("")+'</details>'}).join("")+'</details>';
+}
+function subsBlock(h){
+  const l=subsFor(h.id),n=l.filter(x=>x.d).length,open=opened.has("s:"+h.id)?" open":"";
+  return '<details class="lk" data-k="s:'+h.id+'"'+open+'><summary>☑️ Подзадачи: '+n+' из '+l.length+'</summary><div class="bar"><i style="width:'+(l.length?Math.round(n/l.length*100):0)+'%;background:'+h.color+'"></i></div>'+
+    l.map(s=>'<div class="sub-row"><input type="checkbox" data-sd="'+h.id+'|'+s.i+'" '+(s.d?"checked":"")+'><input class="sub-t" data-st="'+h.id+'|'+s.i+'" value="'+esc(s.t)+'"><button class="mini" data-sx="'+h.id+'|'+s.i+'">✕</button></div>').join("")+
+    '<div class="sub-row"><input class="sub-t" id="sn-'+h.id+'" placeholder="Новая подзадача"><button class="mini" data-sa="'+h.id+'">＋</button></div></details>';
+}
+function linksBlock(h){
+  const open=opened.has(h.id)?" open":"";
+  return '<details class="lk" data-k="'+h.id+'"'+open+'><summary>🔗 Ссылки</summary>'+h.links.map(l=>'<a href="'+esc(l[1])+'" target="_blank" rel="noopener">'+esc(l[0])+' ↗</a>').join("")+'</details>';
+}
+function noteBlock(h){
+  const k=iso(weekAnchor),v=(store.notes[h.id]||{})[k]||"",open=opened.has("n:"+h.id)?" open":"";
+  return '<details class="lk" data-k="n:'+h.id+'"'+open+'><summary>📝 Заметка'+(v?' · есть запись':'')+'</summary><textarea class="note" data-n="'+h.id+'" data-w="'+k+'" rows="2" maxlength="300" placeholder="Коротко: что сделали на этой неделе">'+esc(v)+'</textarea></details>';
+}
+function blocks(h){let s="";if(h.gia)s+=giaBlock()+ticketsBlock();if(h.subs)s+=subsBlock(h);if(h.links&&h.links.length)s+=linksBlock(h);return s+noteBlock(h)}
 
 function renderWeek(){
-  const today=sod(new Date()),days=[0,1,2,3,4,5,6].map(i=>addDays(weekAnchor,i));
+  const A=active(),norms=A.filter(h=>tgt(h)>0),today=sod(new Date()),days=[0,1,2,3,4,5,6].map(i=>addDays(weekAnchor,i));
   $("wTitle").textContent=short(days[0])+" – "+short(days[6])+" "+days[6].getFullYear();
   const score=weekScore(weekAnchor);ring($("ring"),$("ringTxt"),score);
-  let full=0,dh=0,th=0;HABITS.forEach(h=>{const n=weekCount(h.id,weekAnchor);if(n>=tgt(h))full++;dh+=n*h.dur;th+=tgt(h)*h.dur});
-  $("sumTitle").textContent="Выполнено норм: "+full+" из "+HABITS.length;
+  let full=0,dh=0,th=0;A.forEach(h=>{const n=weekCount(h.id,weekAnchor);if(tgt(h)>0&&n>=tgt(h))full++;dh+=n*hrs(h);th+=tgt(h)*hrs(h)});
+  $("sumTitle").textContent="Выполнено норм: "+full+" из "+norms.length;
   $("sumSub").textContent="Часы: "+fmtH(dh)+" из "+fmtH(th)+" ч · любая привычка засчитывается в любой день недели.";
   let st=0,w=addDays(weekStart(today),-7);if(weekScore(weekStart(today))>=80)st=1;
   for(let i=0;i<104;i++){if(weekScore(w)>=80){st++;w=addDays(w,-7)}else break}
   $("streak").textContent="Серия недель с результатом ≥80%: "+st;
-  $("habits").innerHTML=HABITS.map(h=>{const T=tgt(h),n=weekCount(h.id,weekAnchor),p=T?Math.min(100,Math.round(n/T*100)):0;
-    return '<div class="card"><div class="habit-head"><div><span class="habit-name">'+h.icon+' '+h.name+'</span><div class="sub">'+h.sub+'</div></div><div class="cnt '+(n>=T?"done":"")+'">'+n+'/'+T+(n>=T?" ✓":"")+'</div></div>'+
-    '<div class="bar"><i style="width:'+p+'%;background:'+h.color+'"></i></div>'+
-    '<div class="days">'+days.map((d,i)=>{const s=iso(d),f=d>today;return '<button class="d '+(has(h.id,s)?"on":"")+' '+(s===iso(today)?"today":"")+'" '+(f?"disabled":"")+' data-h="'+h.id+'" data-d="'+s+'">'+DAYS[i]+'<b>'+d.getDate()+'</b></button>'}).join("")+'</div>'+extraBlock(h)+'</div>'}).join("");
+  $("habits").innerHTML=A.map(h=>{const T=tgt(h),n=weekCount(h.id,weekAnchor),p=T?Math.min(100,Math.round(n/T*100)):0,sb=(h.min?durText(h.min):"")+(h.min&&h.sub?" · ":"")+(h.sub||"");
+    return '<div class="card"><div class="habit-head"><div><span class="habit-name">'+esc(h.icon)+' '+esc(h.name)+'</span><div class="sub">'+esc(sb)+'</div></div><div class="cnt '+(T>0&&n>=T?"done":"")+'">'+n+'/'+T+(T>0&&n>=T?" ✓":"")+'</div></div>'+
+    '<div class="bar"><i style="width:'+p+'%;background:'+esc(h.color)+'"></i></div>'+
+    '<div class="days">'+days.map((d,i)=>{const s=iso(d),f=d>today;return '<button class="d '+(has(h.id,s)?"on":"")+' '+(s===iso(today)?"today":"")+'" '+(f?"disabled":"")+' data-h="'+h.id+'" data-d="'+s+'">'+DAYS[i]+'<b>'+d.getDate()+'</b></button>'}).join("")+'</div>'+blocks(h)+'</div>'}).join("");
 }
 
 function monthStats(y,m){
-  const now=sod(new Date()),dim=new Date(y,m+1,0).getDate(),cur=y*12+m,nc=now.getFullYear()*12+now.getMonth();
+  const A=active(),now=sod(new Date()),dim=new Date(y,m+1,0).getDate(),cur=y*12+m,nc=now.getFullYear()*12+now.getMonth();
   const eff=cur>nc?0:cur===nc?now.getDate():dim,first=new Date(y,m,1),last=new Date(y,m,dim);
   let sm=0,st=0,hd=0,ht=0;
-  const rows=HABITS.map(h=>{const T=tgt(h),done=countRange(h.id,first,last),target=T*eff/7;
+  const rows=A.map(h=>{const T=tgt(h),done=countRange(h.id,first,last),target=T*eff/7;
     let a=weekStart(first);if(a<first)a=addDays(a,7);let wt=0,wo=0;
     for(let mon=a;mon.getMonth()===m&&mon<=now;mon=addDays(mon,7)){wt++;if(weekCount(h.id,mon)>=T)wo++}
-    sm+=Math.min(done,target);st+=target;hd+=done*h.dur;ht+=target*h.dur;
+    sm+=Math.min(done,target);st+=target;hd+=done*hrs(h);ht+=target*hrs(h);
     return{h:h,done:done,target:target,pct:eff&&target?Math.min(100,Math.round(done/target*100)):0,wt:wt,wo:wo}});
   return{rows:rows,eff:eff,dim:dim,hd:hd,ht:ht,index:st?Math.round(sm/st*100):0};
 }
-
+function notesList(y,m){
+  const o=[],L=allH();
+  for(const id in store.notes){const h=L.find(x=>x.id===id);for(const w in store.notes[id]){const p=w.split("-").map(Number);const d=new Date(p[0],p[1]-1,p[2]);if(d.getFullYear()===y&&d.getMonth()===m)o.push([w,h?h.icon+" "+h.name:id,store.notes[id][w]])}}
+  o.sort();return o;
+}
 function renderMonth(){
-  const y=monthAnchor.getFullYear(),m=monthAnchor.getMonth(),S=monthStats(y,m);
+  const A=active(),y=monthAnchor.getFullYear(),m=monthAnchor.getMonth(),S=monthStats(y,m);
   $("mTitle").textContent=MONTHS[m]+" "+y;ring($("mRing"),$("mRingTxt"),S.index);
   const pm=new Date(y,m-1,1),P=monthStats(pm.getFullYear(),pm.getMonth()),d=S.index-P.index;
   $("mSub").textContent=S.eff?("Часы: "+fmtH(S.hd)+" из ≈"+fmtH(S.ht)+" ч · прошлый месяц: "+P.index+"% · изменение "+(d>0?"+":"")+d+" п.п."):"Месяц ещё не начался.";
-  $("mRows").innerHTML=S.rows.map(r=>'<div class="mrow"><div class="meta"><span>'+r.h.icon+' '+r.h.name+'</span><b>'+r.pct+'%</b></div><div class="bar"><i style="width:'+r.pct+'%;background:'+r.h.color+'"></i></div><div class="sub">Факт '+r.done+' · цель к этой дате ≈ '+Math.round(r.target)+' · часы '+fmtH(r.done*r.h.dur)+' из ≈'+fmtH(r.target*r.h.dur)+' · недель с выполненной нормой '+r.wo+'/'+r.wt+'</div></div>').join("");
+  $("mRows").innerHTML=S.rows.map(r=>'<div class="mrow"><div class="meta"><span>'+esc(r.h.icon)+' '+esc(r.h.name)+'</span><b>'+r.pct+'%</b></div><div class="bar"><i style="width:'+r.pct+'%;background:'+esc(r.h.color)+'"></i></div><div class="sub">Факт '+r.done+' · цель к этой дате ≈ '+Math.round(r.target)+' · часы '+fmtH(r.done*hrs(r.h))+' из ≈'+fmtH(r.target*hrs(r.h))+' · недель с выполненной нормой '+r.wo+'/'+r.wt+'</div></div>').join("");
   const first=new Date(y,m,1),pad=(first.getDay()+6)%7;let h=DAYS.map(x=>'<div class="hd">'+x+'</div>').join("");
   for(let k=0;k<pad;k++)h+='<div></div>';
-  for(let i=1;i<=S.dim;i++){const s=iso(new Date(y,m,i));let c=0;HABITS.forEach(x=>{if(has(x.id,s))c++});const lv=c/HABITS.length;
+  for(let i=1;i<=S.dim;i++){const s=iso(new Date(y,m,i));let c=0;A.forEach(x=>{if(has(x.id,s))c++});const lv=c/(A.length||1);
     h+='<div class="hc" style="'+(c?'background:rgba(61,207,142,'+(0.2+lv*0.8)+');color:#06210f;font-weight:700':'')+'">'+i+'</div>'}
   $("heat").innerHTML=h;
   let t="";for(let k=5;k>=0;k--){const x=new Date(y,m-k,1),q=monthStats(x.getFullYear(),x.getMonth());t+='<div class="tb"><b style="color:var(--tx)">'+q.index+'%</b><i style="height:'+Math.max(2,q.index)+'%"></i>'+MONTHS[x.getMonth()].slice(0,3)+'</div>'}
   $("trend").innerHTML=t;
+  const nl=notesList(y,m);
+  $("mNotes").innerHTML=nl.length?nl.map(n=>'<div class="mrow"><div class="sub">неделя с '+esc(n[0])+' · '+esc(n[1])+'</div><div>'+esc(n[2])+'</div></div>').join(""):'<div class="sub">Пока нет заметок. Они появляются из пункта «📝 Заметка» в карточках недели.</div>';
 }
 
-function renderSettings(){
-  $("targets").innerHTML=HABITS.map(h=>'<label class="set"><span>'+h.icon+' '+h.name+'</span><input type="number" min="0" max="14" data-t="'+h.id+'" value="'+tgt(h)+'"></label>').join("");
+function formHtml(x){
+  const v=x||{icon:"",name:"",min:60,target:1,sub:"",links:[],subs:false},link=v.links&&v.links[0]?v.links[0][1]:"";
+  return '<div class="hform"><div class="fr"><label style="max-width:80px">Значок<input type="text" id="f-icon" maxlength="4" value="'+esc(v.icon)+'"></label><label>Название<input type="text" id="f-name" value="'+esc(v.name)+'"></label></div>'+
+    '<div class="fr"><label>Минут на занятие<input type="number" id="f-min" min="0" max="1440" step="5" value="'+esc(v.min)+'"></label><label>Раз в неделю<input type="number" id="f-tg" min="0" max="21" value="'+esc(v.target)+'"></label></div>'+
+    '<label>Пояснение (необязательно)<input type="text" id="f-sub" value="'+esc(v.sub||"")+'"></label>'+
+    '<label>Ссылка (необязательно)<input type="text" id="f-link" placeholder="https://" value="'+esc(link)+'"></label>'+
+    '<label class="chk"><input type="checkbox" id="f-subs" '+(v.subs?"checked":"")+'> Подзадачи</label>'+
+    '<div class="nav"><button class="primary" data-save="'+(x?x.id:"new")+'">Сохранить</button><button data-cancel="1">Отмена</button>'+(x?'<button data-del="'+x.id+'">Удалить</button>':'')+'</div></div>';
 }
-function renderAll(){renderWeek();renderMonth();if(!document.activeElement||document.activeElement.tagName!=="INPUT")renderSettings()}
+function renderSettings(){
+  const L=allH();
+  let h='<div id="hlist">'+L.map((x,i)=>'<div class="hitem'+(x.off?' off':'')+'" data-id="'+x.id+'"><div class="hrow"><span class="grip" title="Перетащить">☰</span><div class="hmain"><b>'+(i+1)+'. '+esc(x.icon)+' '+esc(x.name)+'</b><div class="sub">'+(x.min?durText(x.min):"без длительности")+' · '+tgt(x)+' раз в неделю'+(x.off?' · отключена':'')+'</div></div><div class="hbtn"><button class="mini" data-mv="up:'+x.id+'">▲</button><button class="mini" data-mv="dn:'+x.id+'">▼</button><button class="mini" data-ed="'+x.id+'">✎</button><button class="mini" data-off="'+x.id+'">'+(x.off?'Вкл':'Откл')+'</button></div></div>'+(editing===x.id?formHtml(x):'')+'</div>').join("")+'</div>';
+  h+=editing==="new"?'<div class="hitem"><div class="hrow"><b>Новая привычка</b></div>'+formHtml(null)+'</div>':'<div class="nav"><button id="addH" class="primary">＋ Добавить привычку</button></div>';
+  $("hmgr").innerHTML=h;
+}
+function renderAll(){renderWeek();renderMonth()}
+
+function saveHabit(id){
+  const name=$("f-name").value.trim();if(!name){alert("Введите название");return}
+  const o={icon:$("f-icon").value.trim()||"✅",name:name,min:Math.max(0,Math.round(Number($("f-min").value)||0)),target:Math.max(0,Math.min(21,Math.round(Number($("f-tg").value)||0))),sub:$("f-sub").value.trim(),subs:$("f-subs").checked};
+  let link=$("f-link").value.trim();if(link&&link.indexOf("http")!==0)link="https://"+link;
+  const l=cl();
+  if(id==="new"){
+    const x=Object.assign({id:"h"+Date.now().toString(36),color:PAL[l.length%PAL.length]},o);
+    if(link){let lab="Ссылка";try{lab=new URL(link).hostname}catch(e){}x.links=[[lab,link]]}
+    l.push(x);
+  }else{
+    const x=l.find(y=>y.id===id);if(!x)return;Object.assign(x,o);
+    if(link)x.links=(x.links&&x.links.length)?[[x.links[0][0],link]].concat(x.links.slice(1)):[["Ссылка",link]];
+    else if(x.links)x.links=x.links.slice(1);
+  }
+  editing=null;commit(l);
+}
+function addSub(id){
+  const inp=$("sn-"+id);if(!inp)return;const t=inp.value.trim();if(!t)return;
+  subsFor(id).push({i:"s"+Date.now().toString(36)+Math.floor(Math.random()*1000),t:t,d:false});saveSoon();renderWeek();
+}
 
 document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.tagName==="DETAILS"&&d.dataset.k){if(d.open)opened.add(d.dataset.k);else opened.delete(d.dataset.k)}},true);
 document.addEventListener("click",e=>{
   const b=e.target.closest("button.d");
-  if(b&&!b.disabled){const id=b.dataset.h,s=b.dataset.d;store.logs[id]=store.logs[id]||{};if(store.logs[id][s])delete store.logs[id][s];else store.logs[id][s]=true;saveSoon();renderAll()}
+  if(b){if(!b.disabled){const id=b.dataset.h,s=b.dataset.d;store.logs[id]=store.logs[id]||{};if(store.logs[id][s])delete store.logs[id][s];else store.logs[id][s]=true;saveSoon();renderAll()}return}
+  const bt=e.target.closest("button");if(!bt)return;const ds=bt.dataset;
+  if(bt.id==="addH"){editing="new";renderSettings();return}
+  if(ds.ed){editing=editing===ds.ed?null:ds.ed;renderSettings();return}
+  if(ds.cancel!==undefined){editing=null;renderSettings();return}
+  if(ds.off){const l=cl(),x=l.find(y=>y.id===ds.off);if(x)x.off=!x.off;commit(l);return}
+  if(ds.mv){const p=ds.mv.split(":"),l=cl(),i=l.findIndex(y=>y.id===p[1]),j=p[0]==="up"?i-1:i+1;if(i>=0&&j>=0&&j<l.length){const t=l[i];l[i]=l[j];l[j]=t;commit(l)}return}
+  if(ds.save){saveHabit(ds.save);return}
+  if(ds.del){if(confirm("Удалить привычку из списка?")){editing=null;commit(cl().filter(y=>y.id!==ds.del))}return}
+  if(ds.sa){addSub(ds.sa);return}
+  if(ds.sx){const p=ds.sx.split("|"),l=subsFor(p[0]),i=l.findIndex(x=>x.i===p[1]);if(i>=0)l.splice(i,1);saveSoon();renderWeek();return}
 });
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id&&e.target.id.indexOf("sn-")===0){e.preventDefault();addSub(e.target.id.slice(3))}});
+document.addEventListener("input",e=>{const ds=e.target.dataset||{};if(ds.n){store.notes[ds.n]=store.notes[ds.n]||{};const v=e.target.value.slice(0,300);if(v.trim())store.notes[ds.n][ds.w]=v;else delete store.notes[ds.n][ds.w];saveSoon()}});
 document.addEventListener("change",e=>{
   const ds=e.target.dataset||{};
   if(ds.g){const i=store.gia.indexOf(ds.g);if(e.target.checked&&i<0)store.gia.push(ds.g);if(!e.target.checked&&i>=0)store.gia.splice(i,1);saveSoon();renderWeek();return}
-  if(ds.t){const v=Math.max(0,Math.min(14,parseInt(e.target.value||"0",10)));store.targets[ds.t]=v;saveSoon();renderWeek();renderMonth()}
+  if(ds.q){const i=store.tickets.indexOf(ds.q);if(e.target.checked&&i<0)store.tickets.push(ds.q);if(!e.target.checked&&i>=0)store.tickets.splice(i,1);saveSoon();renderWeek();return}
+  if(ds.sd){const p=ds.sd.split("|"),s=subsFor(p[0]).find(x=>x.i===p[1]);if(s)s.d=e.target.checked;saveSoon();renderWeek();return}
+  if(ds.st){const p=ds.st.split("|"),s=subsFor(p[0]).find(x=>x.i===p[1]),v=e.target.value.trim();if(s&&v)s.t=v;saveSoon();return}
 });
+document.addEventListener("pointerdown",e=>{const g=e.target.closest(".grip");if(!g)return;e.preventDefault();const it=g.closest(".hitem");drag=it;it.classList.add("drag");if(g.setPointerCapture)g.setPointerCapture(e.pointerId)});
+document.addEventListener("pointermove",e=>{if(!drag)return;const items=[].slice.call(document.querySelectorAll("#hlist .hitem"));for(let k=0;k<items.length;k++){const r=items[k];if(r===drag)continue;const b=r.getBoundingClientRect();if(e.clientY>b.top&&e.clientY<b.bottom){if(e.clientY<b.top+b.height/2)r.parentNode.insertBefore(drag,r);else r.parentNode.insertBefore(drag,r.nextSibling);break}}});
+function endDrag(){if(!drag)return;const ids=[].slice.call(document.querySelectorAll("#hlist .hitem")).map(r=>r.dataset.id);drag=null;const l=cl();l.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));commit(l)}
+document.addEventListener("pointerup",endDrag);document.addEventListener("pointercancel",endDrag);
+
 $("wPrev").onclick=()=>{weekAnchor=addDays(weekAnchor,-7);renderWeek()};
 $("wNext").onclick=()=>{weekAnchor=addDays(weekAnchor,7);renderWeek()};
 $("wNow").onclick=()=>{weekAnchor=weekStart(new Date());renderWeek()};
@@ -203,7 +316,14 @@ $("exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.creat
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{store=norm(JSON.parse(await f.text()));saveSoon();renderAll();renderSettings()}catch(err){alert("Не удалось прочитать файл")}};
 
-function union(a,b){const r=norm(a);for(const id in b.logs){r.logs[id]=Object.assign({},r.logs[id]||{},b.logs[id])}r.targets=Object.assign({},b.targets,r.targets);r.gia=Array.from(new Set(r.gia.concat(b.gia||[])));return r}
+function union(a,b){
+  const r=norm(a),c=norm(b);
+  for(const id in c.logs){r.logs[id]=Object.assign({},r.logs[id]||{},c.logs[id])}
+  r.gia=Array.from(new Set(r.gia.concat(c.gia)));r.tickets=Array.from(new Set(r.tickets.concat(c.tickets)));
+  for(const id in c.notes){r.notes[id]=Object.assign({},r.notes[id]||{},c.notes[id])}
+  r.subs=Object.assign({},r.subs,c.subs);r.targets=Object.assign({},c.targets,r.targets);r.habits=c.habits||r.habits;
+  return r;
+}
 
 $("authBtn").onclick=async()=>{try{if(user)await signOut(auth);else await signInWithPopup(auth,provider)}catch(e){console.error(e);status("Ошибка входа: "+e.message,"err")}};
 onAuthStateChanged(auth,u=>{
@@ -212,8 +332,8 @@ onAuthStateChanged(auth,u=>{
   $("authBtn").textContent="Выйти";$("userText").textContent="Вход выполнен: "+(u.email||"Google");status("Загрузка…");
   const ref=doc(db,"users",u.uid,"calendarProgress","tracker");let first=true;
   unsub=onSnapshot(ref,snap=>{
-    if(first){first=false;if(snap.exists()&&snap.data().data)store=union(store,norm(snap.data().data));saveSoon();renderAll();renderSettings();return}
-    if(snap.exists()&&snap.data().data&&!snap.metadata.hasPendingWrites){store=norm(snap.data().data);saveLocal();status("Синхронизировано","ok");renderAll();renderSettings()}
+    if(first){first=false;if(snap.exists()&&snap.data().data)store=union(store,snap.data().data);saveSoon();renderAll();if(!editing)renderSettings();return}
+    if(snap.exists()&&snap.data().data&&!snap.metadata.hasPendingWrites){store=norm(snap.data().data);saveLocal();status("Синхронизировано","ok");renderAll();if(!editing)renderSettings()}
   },e=>status("Ошибка Firestore: "+e.message,"err"))
 });
 renderAll();renderSettings();
